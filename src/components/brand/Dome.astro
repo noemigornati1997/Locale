@@ -1,0 +1,45 @@
+---
+/**
+ * Foto in maschera a cupola (arco in alto, base dritta) o con angoli molto arrotondati.
+ * Le immagini passano da astro:assets: AVIF/WebP, dimensioni responsive, lazy load.
+ */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  shape?: "dome" | "rounded";
+  /** rapporto larghezza/altezza della cornice, es. "4/5" */
+  ratio?: string;
+  widths?: number[];
+  sizes?: string;
+  priority?: boolean;
+  class?: string;
+  position?: string;
+}
+const {
+  src, alt, shape = "dome", ratio = "4/5",
+  widths = [400, 640, 960, 1280], sizes = "(min-width: 1024px) 40vw, 100vw",
+  priority = false, class: className, position = "50% 50%",
+} = Astro.props;
+---
+
+<div
+  class:list={["relative overflow-hidden bg-line", shape === "dome" ? "rounded-[var(--radius-dome)]" : "rounded-[var(--radius-photo)]", className]}
+  style={`aspect-ratio:${ratio}`}
+  data-mask={shape === "dome" ? "dome" : undefined}
+>
+  <Picture
+    src={src}
+    alt={alt}
+    widths={widths}
+    sizes={sizes}
+    formats={["avif", "webp"]}
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : "auto"}
+    decoding="async"
+    class="block h-full w-full"
+    style={`object-fit:cover;object-position:${position};width:100%;height:100%`}
+  />
+</div>

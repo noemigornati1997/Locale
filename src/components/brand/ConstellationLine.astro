@@ -1,0 +1,35 @@
+---
+/**
+ * Linea di costellazione: le cinque stelle di Cassiopea a W unite da un filo oro.
+ * "divider" la allunga come separatore tra sezioni; "w" è la sola costellazione.
+ */
+interface Props {
+  variant?: "divider" | "w";
+  class?: string;
+}
+import { W, W_VIEWBOX, STAR_PATH } from "./constellation-data";
+
+const { variant = "divider", class: className } = Astro.props;
+const stars = W.map(([x, y]) => ({ x, y }));
+const points = stars.map((s) => `${s.x},${s.y}`).join(" ");
+---
+
+{variant === "w" ? (
+  <svg class:list={["constellation text-gold", className]} viewBox={W_VIEWBOX} fill="none" aria-hidden="true">
+    <polyline class="constellation-line" points={points} stroke="currentColor" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" data-draw />
+    {stars.map((s, i) => (
+      <path class={`constellation-star star-${i + 1}`} transform={`translate(${s.x} ${s.y})`} fill="currentColor" d={STAR_PATH} />
+    ))}
+  </svg>
+) : (
+  <div class:list={["constellation-divider flex items-center gap-4 text-gold", className]} aria-hidden="true">
+    <span class="h-px flex-1 bg-current opacity-60" data-draw="end"></span>
+    <svg class="w-24 shrink-0" viewBox={W_VIEWBOX} fill="none">
+      <polyline class="constellation-line" points={points} stroke="currentColor" stroke-width="1" stroke-linejoin="round" />
+      {stars.map((s, i) => (
+        <path class={`constellation-star star-${i + 1}`} transform={`translate(${s.x} ${s.y})`} fill="currentColor" d={STAR_PATH} />
+      ))}
+    </svg>
+    <span class="h-px flex-1 bg-current opacity-60" data-draw></span>
+  </div>
+)}

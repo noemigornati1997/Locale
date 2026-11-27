@@ -1,0 +1,64 @@
+---
+/**
+ * 3. La storia del nome. Primo assaggio di "notte" e "momento wow" del sito (initStory in src/lib/motion.ts):
+ * le stelle si accendono, la linea disegna la W, sotto si disegna la tartaruga (guscio, zampe, coda, testa)
+ * che poi si riempie; infine il testo, frase per frase.
+ * Il markup è la versione statica completa: così la vede chi non ha JavaScript o ha chiesto di ridurre il movimento.
+ */
+import Logo from "../brand/Logo.astro";
+import Star from "../brand/Star.astro";
+import { W, W_VIEWBOX, STAR_PATH } from "../brand/constellation-data";
+import { LOGO } from "../brand/logo-data";
+
+const points = W.map(([x, y]) => `${x},${y}`).join(" ");
+const symbol = LOGO.viewBox.symbol.join(" ");
+// tratto di circa 1.4px con il simbolo a 128px (viewBox di 116 unità)
+const stroke = 1.3;
+---
+
+<section id="storia" class="on-dark relative overflow-hidden bg-night py-28 lg:flex lg:min-h-svh lg:items-center lg:py-20" aria-labelledby="storia-titolo" data-story>
+  <Star size={8} class="absolute top-[14%] left-[10%] text-gold opacity-50" twinkle />
+  <Star size={12} class="absolute top-[30%] right-[12%] text-gold opacity-60" twinkle />
+  <Star size={7} class="absolute bottom-[18%] left-[22%] text-gold opacity-40" twinkle />
+  <Star size={9} class="absolute right-[26%] bottom-[12%] text-gold opacity-50" twinkle />
+
+  <div class="wrap flex flex-col items-center text-center">
+    <div class="story-art relative mb-10 w-full max-w-[260px]" aria-hidden="true">
+      <!-- La W di Cassiopea -->
+      <svg class="mx-auto mb-5 w-40 overflow-visible text-gold" viewBox={W_VIEWBOX} fill="none">
+        <polyline points={points} stroke="currentColor" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" data-story-line />
+        {W.map(([x, y]) => <path transform={`translate(${x} ${y})`} fill="currentColor" d={STAR_PATH} data-story-star />)}
+      </svg>
+
+      <!-- La tartaruga: prima a linee (si disegna), poi piena (il simbolo del logo) -->
+      <div class="relative mx-auto h-32 w-32">
+        <svg class="absolute inset-0 h-full w-full overflow-visible text-gold-soft" viewBox={symbol} fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round">
+          <path d={LOGO.shell} opacity="0" data-story-outline="shell" />
+          {LOGO.legs.map((l) => (
+            <ellipse cx={l.cx} cy={l.cy} rx={l.rx} ry={l.ry} transform={`rotate(${l.rot} ${l.cx} ${l.cy})`} opacity="0" data-story-outline="leg" />
+          ))}
+          <path d={LOGO.tail} opacity="0" data-story-outline="tail" />
+          <path d={LOGO.head} opacity="0" data-story-outline="head" />
+        </svg>
+        <div class="absolute inset-0" data-story-fill>
+          <Logo variant="symbol" tone="negative" label={false} class="h-full w-full opacity-95" />
+        </div>
+      </div>
+    </div>
+
+    <p class="eyebrow mb-5" data-story-text>Perché Cassiopea</p>
+    <h2 id="storia-titolo" class="sr-only">La storia del nome</h2>
+    <div class="max-w-[var(--container-text)] space-y-6 font-display text-[clamp(1.35rem,1.05rem+1.1vw,1.9rem)] leading-[1.4] text-ivory">
+      <p data-story-text>In un libro che tanti di noi hanno letto da ragazzi c’è una tartaruga di nome Cassiopea. Non ha mai fretta, eppure arriva sempre al <em class="text-gold-soft">momento giusto</em>.</p>
+      <p data-story-text>Ci è sembrata la compagna perfetta per un posto dove il tempo si passa insieme, senza correre.</p>
+      <p class="pt-4 font-body text-body leading-relaxed text-ivory/85" data-story-text>Cassiopea è anche una costellazione: cinque stelle che, insieme, disegnano una forma che si riconosce da lontano. Come le persone che si ritrovano qui.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initStory } from "../../lib/motion";
+
+  const story = document.querySelector<HTMLElement>("[data-story]");
+  if (story) void initStory(story);
+</script>

@@ -1,0 +1,8 @@
+[
+  { "id": "adulto", "icona": "person", "titolo": "Un adulto responsabile", "testo": "La prenotazione è a nome di un adulto, presente per tutto il tempo." },
+  { "id": "cauzione", "icona": "key", "titolo": "Una piccola cauzione", "testo": "Ve la restituiamo quando riprendiamo le chiavi." },
+  { "id": "orari", "icona": "clock", "titolo": "Orari chiari", "testo": "Si entra e si esce nella fascia prenotata." },
+  { "id": "vicini", "icona": "moon", "titolo": "Rispetto per i vicini", "testo": "Siamo in centro: dopo le 22 si abbassano musica e voci." },
+  { "id": "decorazioni", "icona": "garland", "titolo": "Decorate pure", "testo": "Festoni e palloncini sì, chiodi e nastro adesivo sui muri no." },
+  { "id": "rifiuti", "icona": "bag", "titolo": "Rifiuti nei sacchi", "testo": "Raccoglieteli prima di uscire: al resto pensiamo noi." }
+]

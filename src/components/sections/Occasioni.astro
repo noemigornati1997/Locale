@@ -1,0 +1,146 @@
+---
+/**
+ * 2. Occasioni. Desktop: lista a sinistra, card dell'occasione attiva a destra (si attiva al passaggio del mouse).
+ * Mobile e senza JavaScript: carosello orizzontale di card con aggancio.
+ */
+import { render } from "astro:content";
+import Dome from "../brand/Dome.astro";
+import Star from "../brand/Star.astro";
+import Button from "../ui/Button.astro";
+import SectionTitle from "../ui/SectionTitle.astro";
+import { getOccasioni } from "../../lib/content";
+import { waUrl } from "../../lib/whatsapp";
+
+const occasioni = await Promise.all(
+  (await getOccasioni()).map(async (o) => ({ ...o, Content: (await render(o)).Content })),
+);
+---
+
+<section id="occasioni" class="scroll-mt-24 py-24 lg:py-36" aria-labelledby="occasioni-titolo">
+  <div class="wrap">
+    <SectionTitle eyebrow="Cosa potete organizzare" title="Uno spazio," em="tante occasioni" id="occasioni-titolo" />
+
+    <div class="occasioni mt-14 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-12" data-occasioni>
+      <!-- Lista (solo desktop). Con JavaScript una sola stella oro scorre fino all'occasione attiva -->
+      <div class="relative hidden lg:col-span-5 lg:block">
+      <Star size={14} class="pointer-events-none absolute top-0 left-0 z-10 hidden text-gold" data-occasioni-star />
+      <ul class="occasioni-lista relative" role="tablist" aria-label="Occasioni" data-reveal="stagger" data-reveal-stagger="text">
+        {occasioni.map((o, i) => (
+          <li role="presentation">
+            <a
+              href={`#occasione-${o.id}`}
+              role="tab"
+              id={`tab-${o.id}`}
+              aria-controls={`occasione-${o.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              data-occasione={o.id}
+              class="group flex items-center gap-4 border-b border-line py-4 font-display text-[clamp(1.6rem,1rem+1.4vw,2.4rem)] leading-tight text-night/70 no-underline transition-colors duration-[var(--dur-fast)] hover:text-night aria-selected:text-night"
+            >
+              <Star size={14} class="tab-star text-gold opacity-0 transition-opacity duration-[var(--dur-fast)] group-aria-selected:opacity-100" />
+              {o.data.nome}
+            </a>
+          </li>
+        ))}
+      </ul>
+      </div>
+
+      <!-- Card: carosello su mobile, una alla volta su desktop -->
+      <div data-reveal class="occasioni-card -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:-mx-12 md:px-12 lg:col-span-7 lg:mx-0 lg:block lg:overflow-visible lg:px-0 lg:pb-0">
+        {occasioni.map((o, i) => (
+          <article
+            id={`occasione-${o.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${o.id}`}
+            data-panel={o.id}
+            class:list={["occasione w-[85%] shrink-0 snap-center scroll-mt-28 sm:w-[60%] lg:w-full", i > 0 && "lg:hidden"]}
+          >
+            <div class="grid gap-6 rounded-[var(--radius-card)] border border-line bg-ivory-soft p-4 pb-6 md:p-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-10 lg:p-8">
+              <Dome src={o.data.foto} alt={o.data.alt} ratio="4/5" sizes="(min-width: 1024px) 26vw, 80vw" widths={[360, 560, 800]} />
+              <div class="min-w-0 space-y-5 px-2 lg:px-0" data-panel-text>
+                <p class="eyebrow">{o.data.nome}</p>
+                <h3>{o.data.titolo}</h3>
+                <div class="text-text"><o.Content /></div>
+                <ul class="space-y-2 text-small">
+                  {o.data.punti.map((p) => <li class="flex gap-3"><Star size={11} class="mt-1.5 text-gold" />{p}</li>)}
+                </ul>
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
+                  <Button href={waUrl(o.data.whatsapp)} icon="whatsapp" data-occasione-cta={o.id} class="max-w-full lg:whitespace-nowrap">{o.data.cta}</Button>
+                  {o.data.link && <a href={o.data.link} class="text-small font-medium text-night underline decoration-gold decoration-2 underline-offset-4">Tutto su corsi e riunioni</a>}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+    <!-- Indicatore a stelline (mobile) -->
+    <ol class="mt-6 flex justify-center gap-3 lg:hidden" aria-hidden="true">
+      {occasioni.map((_, i) => <li><Star size={10} class:list={[i === 0 ? "text-gold" : "text-line"]} /></li>)}
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Desktop: l'occasione si attiva al passaggio del mouse, al focus o al clic (anche dalle chip dell'hero).
+  // Il cambio animato (foto a maschera, testo, stella che scorre) è in src/lib/motion.ts.
+  import { panelSwitcher, slideStar, scrollToTarget } from "../../lib/motion";
+
+  const root = document.querySelector<HTMLElement>("[data-occasioni]");
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>("[role=tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-panel]")];
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const show = panelSwitcher(panels);
+
+    // Una sola stella che scorre al posto delle stelline fisse accanto a ogni voce
+    const star = root.querySelector<HTMLElement>("[data-occasioni-star]");
+    if (star) {
+      star.classList.remove("hidden");
+      root.querySelectorAll<SVGElement>(".tab-star").forEach((s) => (s.style.opacity = "0"));
+      const current = () => tabs.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs[0]!;
+      requestAnimationFrame(() => slideStar(star, current(), true));
+      window.addEventListener("resize", () => slideStar(star, current(), true));
+    }
+
+    const attiva = (id: string) => {
+      const tab = tabs.find((t) => t.dataset.occasione === id);
+      const panel = panels.find((p) => p.dataset.panel === id);
+      if (!tab || !panel) return;
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      if (star) slideStar(star, tab);
+      show(panel);
+    };
+    tabs.forEach((t) => {
+      const id = t.dataset.occasione!;
+      t.addEventListener("mouseenter", () => attiva(id));
+      t.addEventListener("focus", () => attiva(id));
+      t.addEventListener("click", (e) => {
+        if (desktop.matches) e.preventDefault();
+        attiva(id);
+      });
+    });
+    // Chip dell'hero: attivano l'occasione scelta
+    document.querySelectorAll<HTMLAnchorElement>("a.chip[data-occasione]").forEach((c) =>
+      c.addEventListener("click", (e) => {
+        attiva(c.dataset.occasione!);
+        if (desktop.matches) {
+          // su desktop si scorre all'inizio della sezione, non alla singola card; il focus va alla voce scelta
+          e.preventDefault();
+          const sezione = document.getElementById("occasioni");
+          if (sezione) scrollToTarget(sezione);
+          tabs.find((t) => t.dataset.occasione === c.dataset.occasione)?.focus({ preventScroll: true });
+        }
+      }),
+    );
+    // Indicatore a stelline sul carosello mobile
+    const track = root.querySelector<HTMLElement>(".occasioni-card");
+    const dots = [...root.parentElement!.querySelectorAll<SVGElement>("ol .star")];
+    track?.addEventListener("scroll", () => {
+      const i = Math.round(track.scrollLeft / (panels[0]!.offsetWidth + 16));
+      dots.forEach((d, j) => {
+        d.classList.toggle("text-gold", j === i);
+        d.classList.toggle("text-line", j !== i);
+      });
+    }, { passive: true });
+  }
+</script>

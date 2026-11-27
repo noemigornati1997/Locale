@@ -1,0 +1,104 @@
+---
+/**
+ * Header sempre visibile: logo, menu e "Chiedi disponibilità".
+ * Trasparente sopra l'hero, avorio semitrasparente con sfocatura dopo 80px di scroll (src/lib/header.ts).
+ * La tartaruga nella "O" è viva: se scorrete di fretta si nasconde.
+ * Su mobile il menu si apre a tutto schermo su fondo verde (funziona anche senza JavaScript).
+ */
+import Logo from "../brand/Logo.astro";
+import Icon from "../ui/Icon.astro";
+import Button from "../ui/Button.astro";
+import { nav } from "./nav";
+import { SETTINGS } from "../../lib/site";
+import { LOGO } from "../brand/logo-data";
+
+interface Props {
+  home?: boolean;
+  /** dove porta "Chiedi disponibilità" */
+  cta?: string;
+}
+const { home = true, cta = "#contatti" } = Astro.props;
+const voci = nav(home);
+const corrente = Astro.url.pathname;
+
+// Centro della tartaruga dentro il logo, per mettere il fumetto proprio sotto la "O"
+const [Cx] = LOGO.center;
+const compact = LOGO.viewBox.compact;
+const LOGO_H = 42; // altezza del logo desktop in px (h-[42px])
+const oDesktop = Math.round(((Cx - compact[0]) * LOGO_H) / compact[3]);
+const oMobile = 22; // simbolo da 44px, tartaruga al centro
+---
+
+<header
+  class="site-header sticky top-0 z-50 isolate before:absolute before:inset-0 before:-z-10 before:border-b before:border-line/70 before:bg-ivory/80 before:backdrop-blur-md before:transition-opacity before:duration-[var(--dur-base)] before:content-[''] data-[top]:before:opacity-0"
+  style="padding-top:env(safe-area-inset-top)"
+  data-header
+>
+  <div class="wrap flex h-[72px] items-center justify-between gap-6">
+    <div class="relative shrink-0" style={`--o-sm:${oMobile}px;--o-lg:${oDesktop}px`}>
+      <a href={home ? "#top" : "/"} class="flex items-center rounded-md" aria-label={`${SETTINGS.nome}, torna all'inizio`} data-logo-link>
+        <Logo variant="compact" label={false} live class="hidden h-[42px] w-auto lg:block" />
+        <Logo variant="symbol" label={false} live class="h-11 w-11 lg:hidden" />
+      </a>
+      <!-- "piano, piano…": la prima volta per sessione che la tartaruga si nasconde -->
+      <p
+        class="label-caps pointer-events-none invisible absolute top-full left-[calc(var(--o-sm)-22px)] mt-2 rounded-full border border-line bg-ivory-soft px-3 py-1 !text-[0.9375rem] whitespace-nowrap !normal-case !tracking-[0.02em] text-sage-ink opacity-0 shadow-[0_8px_20px_-12px_color-mix(in_oklab,var(--night-deep)_50%,transparent)] before:absolute before:-top-[5px] before:left-[22px] before:size-2.5 before:-translate-x-1/2 before:rotate-45 before:border-t before:border-l before:border-line before:bg-ivory-soft before:content-[''] lg:left-[calc(var(--o-lg)-22px)]"
+        aria-hidden="true"
+        data-header-bubble
+      >piano, piano…</p>
+    </div>
+
+    <nav aria-label="Principale" class="hidden lg:block">
+      <ul class="label-caps flex items-center gap-7 text-night">
+        {voci.map((v) => (
+          <li>
+            <a href={v.href} class="rounded-sm py-2 no-underline decoration-gold decoration-2 underline-offset-8 hover:underline" aria-current={v.href === corrente ? "page" : undefined}>{v.testo}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <Button href={cta} icon="whatsapp" arrow={false} class="!min-h-11 !px-5 text-[0.95rem]">
+        <span class="hidden sm:inline">Chiedi disponibilità</span><span class="sm:hidden">Scrivici</span>
+      </Button>
+
+      <details class="mobile-menu group lg:hidden">
+        <summary class="relative z-[70] grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full border border-line text-night group-open:border-ivory/30 group-open:text-ivory [&::-webkit-details-marker]:hidden" aria-label="Menu">
+          <Icon name="menu" class="group-open:hidden" />
+          <Icon name="close" class="hidden group-open:block" />
+        </summary>
+        <div class="on-dark fixed inset-0 z-[60] flex flex-col bg-night px-6 pt-28 pb-10" style="padding-bottom:calc(2.5rem + env(safe-area-inset-bottom))">
+          <nav aria-label="Menu mobile">
+            <ul class="space-y-2">
+              {voci.map((v) => (
+                <li><a href={v.href} class="label-caps block py-3 !text-[1.375rem] !tracking-[0.12em] text-ivory no-underline">{v.testo}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <div class="mt-auto space-y-6">
+            <Button href={cta} variant="light" icon="whatsapp" class="w-full">Chiedi disponibilità</Button>
+            <Logo variant="full" tone="negative" class="mx-auto w-48 opacity-80" />
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initHeader } from "../../lib/header";
+
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  if (header) initHeader(header);
+
+  // Il menu mobile si chiude quando si sceglie una voce o si preme Esc
+  const menu = document.querySelector<HTMLDetailsElement>(".mobile-menu");
+  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => (menu.open = false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu?.open) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  });
+</script>

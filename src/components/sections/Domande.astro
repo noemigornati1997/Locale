@@ -1,0 +1,27 @@
+---
+/** 8. Domande e regole della casa, unite in una sezione a fisarmonica. */
+import Accordion from "../ui/Accordion.astro";
+import SectionTitle from "../ui/SectionTitle.astro";
+import { getFaq, getRegole } from "../../lib/content";
+
+const faq = await getFaq();
+const regole = (await getRegole()).map((r) => ({ id: r.id, titolo: r.titolo, testo: r.testo }));
+---
+
+<section id="domande" class="scroll-mt-24 bg-[color-mix(in_oklab,var(--ivory),var(--line)_70%)] py-24 lg:py-36" aria-labelledby="domande-titolo">
+  <div class="wrap grid gap-14 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <SectionTitle eyebrow="Domande e regole" title="Prima che" em="ce lo chiediate" id="domande-titolo" class="lg:sticky lg:top-28" />
+    </div>
+    <div class="space-y-14 lg:col-span-8" data-reveal="stagger">
+      <div>
+        <h3 class="mb-4 eyebrow">Domande frequenti</h3>
+        <Accordion items={faq} name="faq" open="cibo" />
+      </div>
+      <div>
+        <h3 class="mb-4 eyebrow">Le regole della casa</h3>
+        <Accordion items={regole} name="regole" />
+      </div>
+    </div>
+  </div>
+</section>

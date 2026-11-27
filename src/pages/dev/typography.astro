@@ -1,0 +1,72 @@
+---
+/**
+ * Pagina temporanea (fase 1 del nuovo hero): confronto delle due opzioni per il font dei titoli.
+ * A = Fraunces classico (lo stesso font del logo) · B = Cormorant Garamond.
+ * Le etichette restano nel font del logo, il testo in Jost. Da togliere a fine lavori.
+ */
+import Base from "../../layouts/Base.astro";
+import Logo from "../../components/brand/Logo.astro";
+import Button from "../../components/ui/Button.astro";
+import Chip from "../../components/ui/Chip.astro";
+import Accordion from "../../components/ui/Accordion.astro";
+import { SETTINGS, capienza } from "../../lib/site";
+import { getOccasioni } from "../../lib/content";
+
+const occasioni = (await getOccasioni()).slice(0, 4);
+const opzioni = [
+  { id: "a", nome: "Scelta · Fraunces classico", nota: "Lo stesso font del logo, SOFT 0 e WONK 0. Nessun font in più da scaricare." },
+];
+const domande = [{ id: "d1", titolo: "Quante persone ci stanno?", testo: `Fino a ${capienza} persone, tra adulti e bambini.` }];
+---
+
+<Base title={`Tipografia · ${SETTINGS.nome}`} description="Pagina di verifica della tipografia." noindex>
+  <div class="wrap space-y-16 py-16 md:py-24">
+    <header class="space-y-8">
+      <Logo variant="full" class="w-full max-w-[520px]" />
+      <div class="space-y-3">
+        <p class="eyebrow">Verifica · fase 1</p>
+        <p class="max-w-[60ch]">Tre ruoli: <strong class="font-medium text-night">font-label</strong> (il font del logo, maiuscolo spaziato), <strong class="font-medium text-night">font-display</strong> (titoli) e <strong class="font-medium text-night">font-body</strong> (Jost). Qui sotto le due opzioni per i titoli, affiancate.</p>
+      </div>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      {opzioni.map((o) => (
+        <section class:list={["typo space-y-8 rounded-[var(--radius-card)] border border-line bg-ivory-soft p-6 md:p-10", `typo-${o.id}`]} aria-labelledby={`opz-${o.id}`}>
+          <div class="space-y-2 border-b border-line pb-6">
+            <p class="label-caps text-night" id={`opz-${o.id}`}>{o.nome}</p>
+            <p class="text-small text-sage-ink">{o.nota}</p>
+          </div>
+
+          <p class="eyebrow">{SETTINGS.comune} centro · sala per {capienza} persone</p>
+          <h1 class="!text-[clamp(2.25rem,1.6rem+2.6vw,3.6rem)] !leading-[1.06]">Uno spazio tutto vostro. <em class="block">Il tempo che serve.</em></h1>
+          <h2>Uno spazio, <em>tante occasioni</em></h2>
+          <h3>Prezzi su richiesta</h3>
+          <p class="font-display text-[1.5rem] leading-[1.4] text-night">Non ha mai fretta, eppure arriva sempre al <em>momento giusto</em>.</p>
+          <p>Il salotto grande che a casa non hai. Voi portate il cibo e gli invitati, a pulire pensiamo noi.</p>
+
+          <div class="flex flex-wrap gap-3">
+            <Button href="#" icon="whatsapp">Chiedi disponibilità</Button>
+            <Button href="#" variant="secondary">Scopri lo spazio</Button>
+          </div>
+
+          <ul class="flex flex-wrap gap-2">
+            {occasioni.map((oc) => <li><Chip href="#">{oc.data.chip}</Chip></li>)}
+          </ul>
+
+          <div>
+            <label for={`campo-${o.id}`} class="mb-3 block text-small font-medium text-night">Il vostro nome</label>
+            <input id={`campo-${o.id}`} type="text" placeholder="Giulia" class="min-h-12 w-full rounded-2xl border border-line bg-ivory px-4 py-3 placeholder:text-sage-ink/70 focus:border-night focus:outline-none" />
+          </div>
+
+          <Accordion items={domande} name={`faq-${o.id}`} />
+
+          <div class="on-dark space-y-4 rounded-[var(--radius-card)] bg-night p-6">
+            <p class="eyebrow">Sezione scura</p>
+            <h3>Chiedete una data, <em>vi rispondiamo</em></h3>
+            <Button href="#" variant="light" icon="whatsapp">Apri WhatsApp</Button>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>

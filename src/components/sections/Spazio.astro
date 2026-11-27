@@ -1,0 +1,77 @@
+---
+/** 4. Lo spazio: sei dotazioni, la nota sul cibo e la galleria (lightbox e scorrimento legato allo scroll: fasi 3 e 4). */
+import Dome from "../brand/Dome.astro";
+import Card from "../ui/Card.astro";
+import Icon from "../ui/Icon.astro";
+import SectionTitle from "../ui/SectionTitle.astro";
+import type { IconName } from "../ui/icons";
+import { SETTINGS, capienza } from "../../lib/site";
+import sala from "../../assets/foto/spazio-sala-01.jpg";
+import bimbi from "../../assets/foto/bimbi-costruzioni-01.jpg";
+import tavola from "../../assets/foto/compleanno-tavola-01.jpg";
+import panini from "../../assets/foto/panini-festa-01.jpg";
+import angolo from "../../assets/foto/bimbi-angolo-01.jpg";
+import torta from "../../assets/foto/compleanno-torta-02.jpg";
+
+const dotazioni: { icona: IconName; titolo: string; testo: string }[] = [
+  { icona: "table", titolo: "Tavoli e sedie", testo: `Fino a ${capienza} persone sedute, nonni compresi.` },
+  { icona: "kids", titolo: "Angolo bimbi", testo: "Tappeti, giochi e libri, sempre a vista." },
+  { icona: "sparkle", titolo: "Pulizie comprese", testo: "A fine festa riordiniamo noi." },
+  { icona: "oven", titolo: "Fornetto per scaldare", testo: "Per tenere calde pizze e teglie." },
+  { icona: "fridge", titolo: "Frigorifero", testo: "Per torte, bibite e tutto ciò che portate." },
+  { icona: "bath", titolo: "Bagno interno", testo: "E dentro si sta al caldo, anche d’inverno." },
+];
+
+const galleria = [
+  { src: sala, alt: "Una sala luminosa con un lungo tavolo di legno e le sedie vicino alla finestra.", forma: "dome", ratio: "3/4" },
+  { src: tavola, alt: "Bambini a tavola durante una festa di compleanno, con torta e dolci.", forma: "rounded", ratio: "4/3" },
+  { src: bimbi, alt: "Mani di bambini che giocano con tanti blocchi di legno colorati.", forma: "rounded", ratio: "3/4" },
+  { src: panini, alt: "Un vassoio di panini farciti accanto a una ciotola di patatine.", forma: "dome", ratio: "4/5" },
+  { src: angolo, alt: "Un bambino gioca con uno xilofono colorato sul tappeto.", forma: "rounded", ratio: "4/3" },
+  { src: torta, alt: "Ciambelle glassate con candeline accese e il numero uno.", forma: "dome", ratio: "3/4" },
+] as const;
+---
+
+<section id="spazio" class="scroll-mt-24 py-24 lg:py-36" aria-labelledby="spazio-titolo">
+  <div class="wrap">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+      <SectionTitle eyebrow="Lo spazio" title="Semplice, caldo," em="pronto per voi" id="spazio-titolo" class="lg:col-span-7" />
+      <p class="max-w-[30rem] lg:col-span-5 lg:pb-3" data-reveal>Un locale ristrutturato nel centro di {SETTINGS.comune}, pensato per stare bene insieme, a tutte le età.</p>
+    </div>
+
+    <ul class="mt-14 grid grid-cols-2 gap-3 md:gap-5 lg:mt-20 lg:grid-cols-3" role="list" data-reveal="stagger">
+      {dotazioni.map((d) => (
+        <Card as="li" class="!p-5 md:!p-8">
+          <Icon name={d.icona} size={36} class="mb-5 text-sage" draw />
+          <h3 class="mb-2 !text-[1.2rem] md:!text-h3">{d.titolo}</h3>
+          <p class="text-small md:text-body">{d.testo}</p>
+        </Card>
+      ))}
+    </ul>
+
+    <div data-reveal class="mt-6 flex items-start gap-4 rounded-[var(--radius-card)] bg-gold-soft/45 p-6 md:items-center md:p-8">
+      <Icon name="pizza" size={30} class="shrink-0 text-night" />
+      <p class="text-night"><strong class="font-medium">Il cibo lo portate voi:</strong> qui non si cucina, ma c’è tutto per scaldare e tenere al fresco.</p>
+    </div>
+  </div>
+
+  <!-- Galleria: fascia orizzontale con forme diverse. Da 1024px scorre in orizzontale mentre si scorre la pagina
+       (initGallery in src/lib/motion.ts); sotto, carosello nativo con aggancio. -->
+  <div class="mt-20 lg:mt-28" aria-label="Galleria fotografica" role="region" data-gallery>
+    <ul class="galleria flex snap-x snap-mandatory items-end gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] md:gap-6 md:px-12 xl:px-20" role="list" data-gallery-track>
+      {galleria.map((g) => (
+        <li class:list={["shrink-0 snap-start", g.ratio === "4/3" ? "w-[78vw] max-w-[520px]" : "w-[62vw] max-w-[360px]"]}>
+          <Dome src={g.src} alt={g.alt} shape={g.forma} ratio={g.ratio} widths={[360, 560, 800]} sizes="(min-width: 768px) 420px, 75vw" />
+        </li>
+      ))}
+    </ul>
+    <p class="wrap mt-4 text-small text-sage-ink">Foto indicative: le immagini del locale arrivano a fine lavori.</p>
+  </div>
+</section>
+
+<script>
+  import { initGallery } from "../../lib/motion";
+
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  if (gallery) void initGallery(gallery);
+</script>

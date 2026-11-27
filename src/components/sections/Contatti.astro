@@ -1,0 +1,80 @@
+---
+/** 9. Contatti, la "notte": recapiti, mappa caricata solo al clic, form WhatsApp. */
+import Icon from "../ui/Icon.astro";
+import Star from "../brand/Star.astro";
+import ConstellationLine from "../brand/ConstellationLine.astro";
+import SectionTitle from "../ui/SectionTitle.astro";
+import FormWhatsApp from "../islands/FormWhatsApp.astro";
+import { SETTINGS, indirizzoCompleto, isPlaceholder, mappaUrl } from "../../lib/site";
+import { waUrl } from "../../lib/whatsapp";
+
+interface Props {
+  variante?: "eventi" | "corsi";
+  title?: string;
+  em?: string;
+}
+const { variante = "eventi", title = "Chiedete una data,", em = "vi rispondiamo su WhatsApp" } = Astro.props;
+const ph = (v: string) => (isPlaceholder(v) ? "placeholder" : undefined);
+const mappaEmbed = `https://www.google.com/maps?q=${encodeURIComponent(SETTINGS.mappa)}&output=embed`;
+---
+
+<section id="contatti" class="on-dark relative scroll-mt-20 overflow-hidden bg-night-deep pt-28 pb-24 lg:pt-40 lg:pb-36" aria-labelledby="contatti-titolo" data-sky>
+  <!-- Il cielo: segue il mouse di pochissimo (data-sky-depth), stella cadente all'apertura di WhatsApp (initSky) -->
+  <div class="absolute top-8 right-6 w-32 opacity-80 md:right-16 md:w-44 lg:top-12" data-sky-depth="1">
+    <ConstellationLine variant="w" class="w-full" />
+  </div>
+  <Star size={6} class="absolute top-[30%] left-[8%] text-gold opacity-40" twinkle data-sky-depth="0.6" />
+  <Star size={8} class="absolute top-[55%] left-[45%] text-gold opacity-30" twinkle data-sky-depth="0.8" />
+  <Star size={5} class="absolute right-[10%] bottom-[20%] text-gold opacity-40" twinkle data-sky-depth="0.5" />
+  <span class="pointer-events-none absolute top-[10%] left-[12%] h-px w-28 origin-right rotate-[20deg] bg-linear-to-r from-transparent to-gold opacity-0" aria-hidden="true" data-shooting-star></span>
+
+  <div class="wrap relative grid gap-14 lg:grid-cols-12 lg:gap-12">
+    <div class="space-y-10 lg:col-span-5">
+      <SectionTitle eyebrow="Dove siamo e contatti" title={title} em={em} id="contatti-titolo" />
+      <ul class="space-y-4" data-reveal="stagger" data-reveal-stagger="text">
+        <li class="flex gap-4"><Icon name="pin" class="mt-0.5 text-gold" /><span class={ph(SETTINGS.indirizzo)}>{indirizzoCompleto}</span></li>
+        <li class="flex gap-4"><Icon name="whatsapp" class="mt-0.5 text-gold" /><a href={waUrl("Vorrei qualche informazione sullo spazio.")} class:list={["underline decoration-ivory/30 underline-offset-4 hover:decoration-gold", ph(SETTINGS.whatsappVisibile)]}>{SETTINGS.whatsappVisibile}</a></li>
+        <li class="flex gap-4"><Icon name="instagram" class="mt-0.5 text-gold" /><a href={isPlaceholder(SETTINGS.instagram) ? "#" : SETTINGS.instagram} class:list={["underline decoration-ivory/30 underline-offset-4", ph(SETTINGS.instagram)]}>{isPlaceholder(SETTINGS.instagram) ? SETTINGS.instagram : "Instagram"}</a></li>
+        <li class="flex gap-4"><Icon name="facebook" class="mt-0.5 text-gold" /><a href={isPlaceholder(SETTINGS.facebook) ? "#" : SETTINGS.facebook} class:list={["underline decoration-ivory/30 underline-offset-4", ph(SETTINGS.facebook)]}>{isPlaceholder(SETTINGS.facebook) ? SETTINGS.facebook : "Facebook"}</a></li>
+      </ul>
+      <div class="mappa relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-ivory/[0.05] ring-1 ring-ivory/10" data-mappa={mappaEmbed}>
+        <div class="absolute inset-0 grid place-items-center p-6 text-center">
+          <div class="space-y-4">
+            <Icon name="pin" size={32} class="mx-auto text-gold" />
+            <p class="text-small text-ivory/75">La mappa di Google si carica solo se la aprite.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button type="button" class="hidden min-h-11 rounded-full bg-ivory px-5 text-small font-medium text-night" data-carica-mappa>Mostra la mappa</button>
+              <a href={mappaUrl} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-full border border-ivory/30 px-5 text-small font-medium text-ivory no-underline hover:border-ivory">Apri in Google Maps</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lg:col-span-7" data-reveal>
+      <FormWhatsApp variante={variante} />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initSky } from "../../lib/motion";
+
+  const sky = document.querySelector<HTMLElement>("[data-sky]");
+  if (sky) initSky(sky);
+
+  // Mappa caricata solo al clic
+  document.querySelectorAll<HTMLElement>("[data-mappa]").forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>("[data-carica-mappa]");
+    btn?.classList.remove("hidden");
+    btn?.classList.add("inline-flex", "items-center");
+    btn?.addEventListener("click", () => {
+      const f = document.createElement("iframe");
+      f.src = box.dataset.mappa!;
+      f.title = "Mappa di Google con la posizione del locale";
+      f.loading = "lazy";
+      f.referrerPolicy = "no-referrer-when-downgrade";
+      f.className = "absolute inset-0 h-full w-full border-0";
+      box.replaceChildren(f);
+    });
+  });
+</script>

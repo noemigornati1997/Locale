@@ -1,0 +1,57 @@
+---
+/**
+ * Bottone a pillola.
+ * primary: verde pieno, testo avorio · secondary: contorno sottile · light: per le sezioni scure
+ * Al passaggio del mouse una piccola stella oro scorre accanto alla freccia.
+ * Con href diventa un link, altrimenti un <button>.
+ */
+import Icon from "./Icon.astro";
+import type { IconName } from "./icons";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = {
+  variant?: "primary" | "secondary" | "light";
+  href?: string;
+  icon?: IconName;
+  /** freccia con stellina a destra (default: sì sui primari) */
+  arrow?: boolean;
+  class?: string;
+  type?: "button" | "submit";
+} & Omit<HTMLAttributes<"a">, "type"> & Omit<HTMLAttributes<"button">, "type">;
+
+const { variant = "primary", href, icon, arrow = variant === "primary", class: className, type = "button", ...rest } = Astro.props;
+const Tag = href ? "a" : "button";
+const styles = {
+  primary: "bg-night text-ivory hover:bg-night-deep",
+  secondary: "border border-night/40 text-night hover:border-night hover:bg-ivory-soft",
+  light: "bg-ivory text-night hover:bg-ivory-soft",
+};
+const external = href?.startsWith("http");
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : type}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener" : undefined}
+  class:list={[
+    "btn group relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 py-3 font-body text-[1rem] leading-[1.15] font-medium tracking-[0.01em] no-underline",
+    "transition-[background-color,border-color,color] duration-[var(--dur-fast)] ease-out",
+    styles[variant],
+    className,
+  ]}
+  {...rest}
+>
+  {icon && <Icon name={icon} size={20} />}
+  <span><slot /></span>
+  {arrow && (
+    <span class="relative inline-flex h-5 w-7 items-center" aria-hidden="true">
+      <svg
+        class="absolute top-1/2 left-0 h-2.5 w-2.5 -translate-y-1/2 scale-0 text-gold opacity-0 transition-[transform,opacity] duration-[var(--dur-fast)] ease-out group-hover:translate-x-[-6px] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+        viewBox="-7 -7 14 14"
+        fill="currentColor"
+      ><path d="M0-6.2Q1.24-1.24 6.2 0Q1.24 1.24 0 6.2Q-1.24 1.24-6.2 0Q-1.24-1.24 0-6.2Z" /></svg>
+      <Icon name="arrow-right" size={18} class="ml-auto transition-transform duration-[var(--dur-fast)] ease-out group-hover:translate-x-1" />
+    </span>
+  )}
+</Tag>

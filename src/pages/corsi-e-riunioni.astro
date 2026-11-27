@@ -1,107 +1,132 @@
 ---
-import { Image } from "astro:assets";
+/** Pagina per il pubblico feriale e professionale: tono più sobrio, stesso obiettivo (richiesta su WhatsApp). */
 import Base from "../layouts/Base.astro";
-import HeroSfondo from "../components/HeroSfondo.astro";
-import Recapiti from "../components/Recapiti.astro";
-import FormCorso from "../components/FormCorso.astro";
-import { SITE } from "../config.mjs";
-import yoga from "../assets/foto/corsi-yoga-01.jpg";
-import costruzioni from "../assets/foto/bimbi-costruzioni-01.jpg";
-import gruppo from "../assets/foto/corsi-gruppo-01.jpg";
-import lettura from "../assets/foto/corsi-lettura-01.jpg";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+import StickyWhatsApp from "../components/layout/StickyWhatsApp.astro";
+import Dome from "../components/brand/Dome.astro";
+import Button from "../components/ui/Button.astro";
+import Card from "../components/ui/Card.astro";
+import Icon from "../components/ui/Icon.astro";
+import Accordion from "../components/ui/Accordion.astro";
+import SectionTitle from "../components/ui/SectionTitle.astro";
+import Allestimenti from "../components/sections/Allestimenti.astro";
+import Contatti from "../components/sections/Contatti.astro";
+import type { IconName } from "../components/ui/icons";
+import { SETTINGS, PREZZI, isPlaceholder, euro } from "../lib/site";
+import { getFaqCorsi } from "../lib/content";
+import fotoHero from "../assets/foto/corsi-gruppo-01.jpg";
+import fotoLettura from "../assets/foto/corsi-lettura-01.jpg";
 
-const menu = [
-  { href: "/#organizza", testo: "Feste e ritrovi" },
-  { href: "#attivita", testo: "Attività" },
-  { href: "#come-funziona", testo: "Come funziona" },
-  { href: "/corsi-e-riunioni/", testo: "Corsi e riunioni" },
+const faq = await getFaqCorsi();
+const capienza = SETTINGS.capienzaCorsi;
+const perChi: { icona: IconName; titolo: string; testo: string }[] = [
+  { icona: "person", titolo: "Corsi e lezioni", testo: "Yoga, pilates, ginnastica dolce, corsi per genitori e neogenitori." },
+  { icona: "people", titolo: "Riunioni e formazione", testo: "Piccoli team, formatori, incontri di lavoro." },
+  { icona: "team", titolo: "Associazioni", testo: "Assemblee, serate a tema, incontri dei soci." },
+  { icona: "calendar", titolo: "Incontri ricorrenti", testo: "Gruppi di lettura e appuntamenti fissi ogni settimana." },
 ];
-
-const formati = [
-  { foto: costruzioni, alt: "Mani che giocano con mattoncini di legno su un tappeto morbido.", titolo: "Genitori e bambini", testo: "Corsi pre-parto, incontri con l’ostetrica, psicomotricità, inglese per bimbi, laboratori creativi." },
-  { foto: gruppo, alt: "Un gruppo di persone seduto sui tappetini in una sala ampia e luminosa.", titolo: "Benessere", testo: "Yoga, ginnastica dolce, meditazione e piccoli gruppi che hanno bisogno di uno spazio tranquillo." },
-  { foto: lettura, alt: "Mani che tengono libri aperti attorno a un tavolo durante un gruppo di lettura.", titolo: "Gruppi e associazioni", testo: "Riunioni, comitati, gruppi di lettura, serate di giochi da tavolo, piccoli workshop." },
+const dotazioni: { icona: IconName; testo: string; daConfermare?: boolean }[] = [
+  { icona: "sparkle", testo: "Pulizie finali comprese" },
+  { icona: "wifi", testo: "Wi-Fi", daConfermare: true },
+  { icona: "table", testo: "Tavoli e sedie" },
+  { icona: "bath", testo: "Bagno interno" },
+  { icona: "heat", testo: "Riscaldamento" },
+  { icona: "pin", testo: `Centro di ${SETTINGS.comune}, facile da raggiungere` },
 ];
-
-const vantaggi = [
-  { icona: "🕘", titolo: "Affitto a ore", testo: "Una volta sola o un giorno fisso a settimana: scegliete voi la formula." },
-  { icona: "🪑", titolo: "Tavoli e sedie", testo: "Per 30-40 persone, da usare per lavorare seduti o da spostare per fare spazio." },
-  { icona: "📺", titolo: "TV grande", testo: "Utile per mostrare video o presentazioni al gruppo." },
-  { icona: "🔑", titolo: "Accesso semplice", testo: "Chiavi consegnate di persona la prima volta, poi cassetta con codice." },
-  { icona: "☕", titolo: "Frigorifero e fornetto", testo: "Per una pausa con tè, biscotti o una merenda portata da casa." },
-  { icona: "📍", titolo: `In centro a ${SITE.comune}`, testo: "Facile da raggiungere e da spiegare ai vostri partecipanti." },
+const formule = [
+  { nome: "Uso singolo", dettaglio: "A ore, quando vi serve", prezzo: PREZZI.corsi.oraria, unita: "all’ora" },
+  { nome: "Pacchetto ricorrente", dettaglio: PREZZI.corsi.pacchettoDescrizione, prezzo: PREZZI.corsi.pacchetto, unita: "al mese" },
 ];
 ---
+
 <Base
-  titolo={`Sala a ore per corsi e riunioni a ${SITE.comune} · ${SITE.nome}`}
-  descrizione={`Affitto a ore di una sala accogliente nel centro di ${SITE.comune} (${SITE.provincia}) per corsi, laboratori, riunioni e gruppi: yoga, psicomotricità, corsi per genitori, gruppi di lettura. Di giorno e nei feriali.`}
-  descrizioneSocial="Una sala calda e accogliente per i vostri corsi e incontri, solo quando vi serve."
-  waTesto="Vorrei affittare la sala per un corso o una riunione. Mi dite disponibilità e prezzi?"
-  menu={menu}
+  title={`Sala per corsi e riunioni a ${SETTINGS.comune} · ${SETTINGS.nome}`}
+  description={`Una sala tranquilla nel centro di ${SETTINGS.comune} per corsi, laboratori, riunioni e associazioni. A ore o con pacchetti ricorrenti, nei giorni feriali.`}
 >
-  <HeroSfondo foto={yoga} alt="Un piccolo gruppo seduto sui tappetini durante una lezione di yoga in una sala luminosa." posizione="80% 50%">
-    <p class="occhiello appare">Corsi e riunioni · {SITE.comune} centro</p>
-    <h1 class="appare ritardo-1">Una sala per i vostri <em>corsi e incontri.</em></h1>
-    <p class="intro appare ritardo-2">Calda, accogliente, in pieno centro. Si affitta a ore, di giorno e nei giorni feriali: senza contratti lunghi e senza un affitto fisso.</p>
-    <div class="hero-cta appare ritardo-2">
-      <a class="btn btn-primario" href="#contatti">Chiedi disponibilità</a>
-      <a class="btn btn-secondario" href="#attivita">Per quali attività</a>
-    </div>
-    <div class="badge" slot="badge"><span class="ico">🕘</span><span><b>A ore</b>anche ogni settimana</span></div>
-  </HeroSfondo>
+  <Header slot="header" home={false} cta="#contatti" />
 
-  <section class="sezione-pesca" id="attivita" aria-labelledby="attivita-titolo">
-    <div class="wrap">
-      <p class="occhiello appare">Per chi è</p>
-      <h2 class="appare" id="attivita-titolo">Pensata per chi <em>fa crescere il paese.</em></h2>
-      <p class="intro appare">Professionisti che tengono corsi, associazioni, gruppi di amici con una passione in comune.</p>
-      <ul class="formati">
-        {formati.map((f, i) => (
-          <li class:list={["formato appare", ["", "ritardo-1", "ritardo-2"][i]]}>
-            <Image src={f.foto} widths={[400, 800]} sizes="(max-width: 600px) 92vw, 360px" format="webp" alt={f.alt} loading="lazy" />
-            <div><h3>{f.titolo}</h3><p>{f.testo}</p></div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section id="vantaggi" aria-labelledby="vantaggi-titolo">
-    <div class="wrap">
-      <p class="occhiello appare">Cosa trovate</p>
-      <h2 class="appare" id="vantaggi-titolo">Tutto quello che serve, <em>niente di più.</em></h2>
-      <ul class="vantaggi">
-        {vantaggi.map((v, i) => (
-          <li class:list={["appare", { "ritardo-1": i % 2 }]}><span class="ico" aria-hidden="true">{v.icona}</span><p><b>{v.titolo}</b><span>{v.testo}</span></p></li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="sezione-pesca" id="come-funziona" aria-labelledby="come-titolo">
-    <div class="wrap">
-      <p class="occhiello appare">Come funziona</p>
-      <h2 class="appare" id="come-titolo">Dal primo messaggio <em>alla prima lezione.</em></h2>
-      <ol class="passi">
-        <li class="passo"><span class="num" aria-hidden="true">1</span><h3>Scriveteci</h3><p>Raccontateci l’attività, quante persone e con che frequenza.</p></li>
-        <li class="passo"><span class="num" aria-hidden="true">2</span><h3>Scegliete giorni e orari</h3><p>Una data singola o un appuntamento fisso: troviamo la fascia giusta.</p></li>
-        <li class="passo"><span class="num" aria-hidden="true">3</span><h3>Ritirate le chiavi</h3><p>La prima volta di persona, poi con la cassetta a codice.</p></li>
-        <li class="passo"><span class="num" aria-hidden="true">4</span><h3>Iniziate</h3><p>Voi pensate al vostro gruppo. Alle pulizie pensiamo noi.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="contatti" aria-labelledby="contatti-titolo">
-    <div class="wrap">
-      <p class="occhiello appare">Disponibilità e prezzi</p>
-      <h2 class="appare" id="contatti-titolo">Raccontateci <em>la vostra attività.</em></h2>
-      <div class="contatti-grid">
-        <div class="appare">
-          <p class="intro" style="margin-bottom:24px">Il listino dipende dalla fascia e dalla frequenza: scriveteci per disponibilità e prezzi. Per chi prenota con regolarità troviamo insieme la formula più comoda.</p>
-          <Recapiti />
-        </div>
-        <FormCorso />
+  <section class="pt-10 pb-20 md:pt-16 lg:pt-20 lg:pb-28" aria-labelledby="corsi-titolo">
+    <div class="wrap grid items-center gap-12 lg:grid-cols-12">
+      <div class="space-y-7 lg:col-span-6">
+        <p class="eyebrow">Corsi e riunioni · {SETTINGS.comune} centro</p>
+        <h1 id="corsi-titolo" class="text-h1 !text-[clamp(2.5rem,1.4rem+4.2vw,4.75rem)]">Uno spazio tranquillo per <em>imparare e lavorare insieme</em></h1>
+        <p class="max-w-[34rem] text-[1.12em]">Nei giorni feriali, nel centro di {SETTINGS.comune}, fino a <span class:list={[isPlaceholder(capienza) && "placeholder"]}>{capienza}</span> persone. A ore o con un appuntamento fisso.</p>
+        <Button href="#contatti" icon="whatsapp">Chiedi disponibilità</Button>
+      </div>
+      <div class="lg:col-span-6">
+        <Dome src={fotoHero} alt="Un gruppo seduto sui tappetini durante una lezione in una sala ampia e luminosa." ratio="5/4" priority sizes="(min-width: 1024px) 46vw, 100vw" />
       </div>
     </div>
   </section>
+
+  <section class="bg-ivory-soft py-24 lg:py-32" aria-labelledby="perchi-titolo">
+    <div class="wrap">
+      <SectionTitle eyebrow="Per chi è" title="Per chi insegna," em="organizza e si incontra" id="perchi-titolo" />
+      <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="list">
+        {perChi.map((p) => (
+          <Card as="li" class="!bg-ivory">
+            <Icon name={p.icona} size={32} class="mb-5 text-sage" />
+            <h3 class="mb-2 !text-[1.3rem]">{p.titolo}</h3>
+            <p class="text-small">{p.testo}</p>
+          </Card>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="py-24 lg:py-32" aria-labelledby="allestimenti-titolo">
+    <div class="wrap space-y-14">
+      <SectionTitle eyebrow="Allestimenti" title="La sala," em="come vi serve" id="allestimenti-titolo">
+        <p>Diteci come vi serve e la troverete pronta.</p>
+      </SectionTitle>
+      <Allestimenti />
+    </div>
+  </section>
+
+  <section class="bg-ivory-soft py-24 lg:py-32" aria-labelledby="dotazioni-titolo">
+    <div class="wrap grid items-center gap-12 lg:grid-cols-12">
+      <div class="space-y-10 lg:col-span-7">
+        <SectionTitle eyebrow="Dotazioni" title="Tutto quello" em="che vi serve" id="dotazioni-titolo" />
+        <ul class="grid gap-x-8 gap-y-5 sm:grid-cols-2" role="list">
+          {dotazioni.map((d) => (
+            <li class="flex items-center gap-4">
+              <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ivory ring-1 ring-line"><Icon name={d.icona} class="text-sage" /></span>
+              <span>{d.testo}{d.daConfermare && <span class="placeholder ml-2 text-small">[DA CONFERMARE]</span>}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="lg:col-span-5">
+        <Dome src={fotoLettura} alt="Mani che tengono libri aperti attorno a un tavolo, durante un gruppo di lettura." ratio="4/5" sizes="(min-width: 1024px) 36vw, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="py-24 lg:py-32" aria-labelledby="formule-titolo">
+    <div class="wrap space-y-14">
+      <SectionTitle eyebrow="Formule" title="Una volta" em="o ogni settimana" id="formule-titolo" />
+      <ul class="grid gap-5 md:grid-cols-2" role="list">
+        {formule.map((f) => (
+          <Card as="li" shape="dome" class="text-center">
+            <p class="eyebrow mb-3">{f.nome}</p>
+            <p class="font-display text-h2 leading-tight text-night">{f.prezzo === null ? "Su richiesta" : <>{euro(f.prezzo)} <span class="text-h3">{f.unita}</span></>}</p>
+            <p class="mt-3 text-small text-sage-ink">{f.dettaglio}</p>
+          </Card>
+        ))}
+      </ul>
+      <p class="text-small text-sage-ink">{PREZZI.note}</p>
+    </div>
+  </section>
+
+  <section class="bg-[color-mix(in_oklab,var(--ivory),var(--line)_60%)] py-24 lg:py-32" aria-labelledby="faq-corsi-titolo">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <SectionTitle eyebrow="Domande" title="Le domande" em="di chi organizza" id="faq-corsi-titolo" class="lg:col-span-4" />
+      <div class="lg:col-span-8"><Accordion items={faq} name="faq-corsi" open="ricorrenza" /></div>
+    </div>
+  </section>
+
+  <Contatti variante="corsi" title="Raccontateci il vostro corso," em="vi rispondiamo su WhatsApp" />
+  <Footer slot="footer" home={false} />
+  <StickyWhatsApp slot="footer" />
 </Base>

@@ -1,0 +1,181 @@
+---
+/**
+ * Form "Chiedi disponibilità": l'utente compila pochi campi e il sito scrive il messaggio WhatsApp.
+ * Anteprima a nuvoletta aggiornata a ogni campo. Il bottone apre wa.me con il messaggio.
+ * Senza JavaScript il form apre comunque WhatsApp con un messaggio generico.
+ */
+import Chip from "../ui/Chip.astro";
+import Button from "../ui/Button.astro";
+import { PREZZI, SETTINGS } from "../../lib/site";
+import { getOccasioni } from "../../lib/content";
+import { messaggio, numeroWhatsApp } from "../../lib/whatsapp";
+
+interface Props {
+  variante?: "eventi" | "corsi";
+}
+const { variante = "eventi" } = Astro.props;
+const occasioni = await getOccasioni();
+const scelte = [
+  ...occasioni.map((o) => ({ id: o.id, chip: o.data.chip, frase: o.data.nelMessaggio })),
+  { id: "altro", chip: "Altro", frase: "un incontro" },
+];
+const oggi = new Date().toISOString().slice(0, 10);
+const generico = messaggio("Vorrei sapere se lo spazio è libero per una data. Mi dite disponibilità e prezzi?");
+const label = "block mb-3 text-small font-medium text-ivory";
+const campo = "w-full min-h-12 rounded-2xl border border-ivory/20 bg-ivory/[0.07] px-4 py-3 text-ivory placeholder:text-ivory/45 focus:border-gold focus:outline-none [color-scheme:dark]";
+---
+
+<form
+  class="wa-form space-y-7 rounded-[var(--radius-card)] bg-ivory/[0.05] p-6 ring-1 ring-ivory/10 md:p-8"
+  action={`https://wa.me/${numeroWhatsApp}`}
+  method="get"
+  target="_blank"
+  novalidate
+  data-wa-form
+  data-variante={variante}
+  data-scelte={JSON.stringify(scelte)}
+>
+  <input type="hidden" name="text" value={generico} data-testo-generico />
+
+  {variante === "eventi" ? (
+    <fieldset>
+      <legend class={label}>Cosa volete organizzare?</legend>
+      <div class="flex flex-wrap gap-2">
+        {scelte.map((s) => (
+          <Chip name="occasione" value={s.id} class="!border-ivory/20 !bg-transparent !text-ivory has-checked:!border-ivory has-checked:!bg-ivory has-checked:!text-night">{s.chip}</Chip>
+        ))}
+      </div>
+      <p class="errore mt-2 hidden text-small text-gold-soft" data-errore="occasione">Scegliete un’occasione, anche “Altro”.</p>
+    </fieldset>
+  ) : (
+    <input type="hidden" name="occasione" value="corsi" />
+  )}
+
+  <div class="grid gap-6 sm:grid-cols-2">
+    <div>
+      <label for={`data-${variante}`} class={label}>Data</label>
+      <input id={`data-${variante}`} name="data" type="date" min={oggi} class={campo} required />
+      <p class="errore mt-2 hidden text-small text-gold-soft" data-errore="data">Scegliete una data da oggi in poi.</p>
+    </div>
+    <div>
+      <label for={`persone-${variante}`} class={label}>Quante persone, circa?</label>
+      <input id={`persone-${variante}`} name="persone" type="number" inputmode="numeric" min="1" max="60" placeholder={`es. ${SETTINGS.capienza.min - 5}`} class={campo} required />
+      <p class="errore mt-2 hidden text-small text-gold-soft" data-errore="persone">Scrivete un numero indicativo di persone.</p>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend class={label}>Fascia</legend>
+    <div class="flex flex-wrap gap-2">
+      {PREZZI.fasce.map((f) => (
+        <Chip name="fascia" value={f.id} class="!border-ivory/20 !bg-transparent !text-ivory has-checked:!border-ivory has-checked:!bg-ivory has-checked:!text-night">{f.nome}</Chip>
+      ))}
+    </div>
+    <p class="errore mt-2 hidden text-small text-gold-soft" data-errore="fascia">Scegliete una fascia.</p>
+  </fieldset>
+
+  {variante === "corsi" && (
+    <fieldset>
+      <legend class={label}>Una volta o ricorrente?</legend>
+      <div class="flex flex-wrap gap-2">
+        <Chip name="ricorrenza" value="una" class="!border-ivory/20 !bg-transparent !text-ivory has-checked:!border-ivory has-checked:!bg-ivory has-checked:!text-night">Una volta</Chip>
+        <Chip name="ricorrenza" value="ricorrente" class="!border-ivory/20 !bg-transparent !text-ivory has-checked:!border-ivory has-checked:!bg-ivory has-checked:!text-night">Ricorrente</Chip>
+      </div>
+    </fieldset>
+  )}
+
+  <div>
+    <label for={`nome-${variante}`} class={label}>Il vostro nome <span class="font-normal text-ivory/60">(facoltativo)</span></label>
+    <input id={`nome-${variante}`} name="nome" type="text" autocomplete="given-name" placeholder="es. Giulia" class={campo} />
+  </div>
+
+  <div class="space-y-3">
+    <p class="text-small text-ivory/70" id={`anteprima-label-${variante}`}>Il messaggio che riceveremo</p>
+    <div class="relative max-w-md rounded-[20px] rounded-bl-md bg-ivory px-5 py-4 text-[0.98rem] leading-relaxed text-night" aria-labelledby={`anteprima-label-${variante}`} data-anteprima aria-live="polite">{generico}</div>
+  </div>
+
+  <Button type="submit" variant="light" icon="whatsapp" class="w-full sm:w-auto">Apri WhatsApp</Button>
+  <p class="text-small text-ivory/60">Si apre WhatsApp con il messaggio già scritto: lo potete modificare prima di inviarlo. Non salviamo nessun dato.</p>
+</form>
+
+<script>
+  import { messaggio, waUrl } from "../../lib/whatsapp";
+  import { refreshText } from "../../lib/motion";
+
+  type Scelta = { id: string; chip: string; frase: string };
+  const fasce: Record<string, string> = { pomeriggio: "di pomeriggio", sera: "di sera", giornata: "per la giornata intera" };
+
+  document.querySelectorAll<HTMLFormElement>("[data-wa-form]").forEach((form) => {
+    const scelte: Scelta[] = JSON.parse(form.dataset.scelte ?? "[]");
+    const corsi = form.dataset.variante === "corsi";
+    const anteprima = form.querySelector<HTMLElement>("[data-anteprima]")!;
+    const valore = (n: string) => (new FormData(form).get(n) as string | null)?.trim() ?? "";
+
+    const componi = () => {
+      const occ = scelte.find((s) => s.id === valore("occasione"));
+      const nome = valore("nome");
+      const data = valore("data");
+      const persone = valore("persone");
+      const fascia = fasce[valore("fascia")];
+      const ricorrente = valore("ricorrenza") === "ricorrente";
+      const giorno = data
+        ? new Date(`${data}T12:00:00`).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })
+        : "";
+      const parti = [
+        nome ? `Sono ${nome}, vorrei organizzare` : "Vorrei organizzare",
+        occ ? occ.frase : "un incontro",
+        giorno && (ricorrente ? `a partire da ${giorno}` : giorno),
+        ricorrente && "ogni settimana",
+        fascia,
+        persone && `per circa ${persone} persone`,
+      ].filter(Boolean);
+      return `${parti.join(" ")}. È libero? Mi dite il prezzo?`;
+    };
+
+    // L'anteprima si aggiorna a ogni campo; il testo nuovo compare in dissolvenza
+    const aggiorna = () => {
+      const testo = messaggio(componi());
+      if (testo === anteprima.textContent) return;
+      anteprima.textContent = testo;
+      refreshText(anteprima);
+    };
+    form.addEventListener("input", aggiorna);
+    form.addEventListener("change", aggiorna);
+    aggiorna();
+
+    // Preselezione da altri punti della pagina (es. occasione scelta, calcolatore)
+    window.addEventListener("cassiopea:preseleziona", (e) => {
+      const d = (e as CustomEvent<Record<string, string>>).detail;
+      Object.entries(d).forEach(([k, v]) => {
+        const el = form.querySelector<HTMLInputElement>(`[name="${k}"][value="${v}"]`) ?? form.querySelector<HTMLInputElement>(`[name="${k}"]:not([type=radio])`);
+        if (!el) return;
+        if (el.type === "radio") el.checked = true;
+        else el.value = v;
+      });
+      aggiorna();
+    });
+
+    const mostraErrore = (campo: string, visibile: boolean) =>
+      form.querySelector(`[data-errore="${campo}"]`)?.classList.toggle("hidden", !visibile);
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const oggi = new Date().toISOString().slice(0, 10);
+      const errori = {
+        occasione: !corsi && !valore("occasione"),
+        data: !valore("data") || valore("data") < oggi,
+        persone: !(Number(valore("persone")) > 0),
+        fascia: !valore("fascia"),
+      };
+      Object.entries(errori).forEach(([k, v]) => mostraErrore(k, v));
+      const primo = Object.entries(errori).find(([, v]) => v)?.[0];
+      if (primo) {
+        form.querySelector<HTMLElement>(`[name="${primo}"]`)?.focus();
+        return;
+      }
+      window.open(waUrl(componi()), "_blank", "noopener");
+      // la tartaruga del footer fa un passo e una stella cadente attraversa il cielo (motion.ts, footer.ts)
+      window.dispatchEvent(new CustomEvent("cassiopea:whatsapp"));
+    });
+  });
+</script>

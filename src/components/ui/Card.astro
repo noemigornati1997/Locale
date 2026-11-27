@@ -1,0 +1,35 @@
+---
+/**
+ * Card avorio chiaro con bordo sottile e stellina nell'angolo che si accende al passaggio del mouse.
+ * shape="dome": angoli superiori a cupola (per occasioni e prezzi).
+ * dark: card verde (per "Da noi").
+ */
+interface Props {
+  as?: "div" | "li" | "article";
+  shape?: "rounded" | "dome";
+  dark?: boolean;
+  star?: boolean;
+  class?: string;
+}
+const { as: Tag = "div", shape = "rounded", dark = false, star = true, class: className } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    "card group relative border p-6 md:p-8",
+    "transition-transform duration-[var(--dur-fast)] ease-out hover:-translate-y-1",
+    shape === "dome" ? "rounded-t-[160px] rounded-b-[var(--radius-card)] pt-14" : "rounded-[var(--radius-card)]",
+    dark ? "on-dark border-night bg-night" : "border-line bg-ivory-soft",
+    className,
+  ]}
+>
+  {star && (
+    <svg
+      class:list={["absolute top-5 right-5 h-3 w-3 transition-[color,transform] duration-[var(--dur-fast)] ease-out group-hover:scale-125 group-hover:text-gold", dark ? "text-gold" : "text-line"]}
+      viewBox="-7 -7 14 14"
+      fill="currentColor"
+      aria-hidden="true"
+    ><path d="M0-6.2Q1.24-1.24 6.2 0Q1.24 1.24 0 6.2Q-1.24 1.24-6.2 0Q-1.24-1.24 0-6.2Z" /></svg>
+  )}
+  <slot />
+</Tag>

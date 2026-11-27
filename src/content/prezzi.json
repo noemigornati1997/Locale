@@ -1,0 +1,33 @@
+{
+  "valuta": "EUR",
+  "fasce": [
+    {
+      "id": "pomeriggio",
+      "nome": "Pomeriggio",
+      "orario": "[ORARIO]",
+      "feriale": null,
+      "weekend": null
+    },
+    {
+      "id": "sera",
+      "nome": "Sera",
+      "orario": "[ORARIO]",
+      "feriale": null,
+      "weekend": null
+    },
+    {
+      "id": "giornata",
+      "nome": "Giornata intera",
+      "orario": "[ORARIO]",
+      "feriale": null,
+      "weekend": null
+    }
+  ],
+  "cauzione": null,
+  "note": "Prezzi indicativi, il preventivo esatto ve lo diamo su WhatsApp.",
+  "corsi": {
+    "oraria": null,
+    "pacchetto": null,
+    "pacchettoDescrizione": "Un pomeriggio o una sera a settimana, per un mese"
+  }
+}

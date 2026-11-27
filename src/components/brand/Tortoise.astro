@@ -1,0 +1,52 @@
+---
+/**
+ * Mascotte: la tartaruga della "O" del logo, separata e animabile per parti (disegno in TortoiseParts.astro).
+ * Gli stati (idle, walk, hide, peek, sleep, hop, carry, lookAt, moveTo) sono in src/lib/tortoise.ts.
+ * Senza JavaScript o con "riduci movimento" resta la posa ferma, uguale al logo.
+ */
+import TortoiseParts from "./TortoiseParts.astro";
+import { LOGO } from "./logo-data";
+
+interface Props {
+  /** lato in px (la tartaruga è quadrata); in alternativa dimensioni con class */
+  size?: number;
+  class?: string;
+  /** occhi minimi: solo per la mascotte grande */
+  eyes?: boolean;
+  /** stato iniziale quando parte JavaScript */
+  state?: "idle" | "sleep" | "still";
+  /** se presente, la tartaruga diventa un bottone con questa etichetta (clic = saltello) */
+  label?: string;
+  /** oggetto sul guscio all'avvio */
+  carry?: "star" | "envelope" | "phone" | "toy";
+  [key: `data-${string}`]: string | boolean | undefined;
+}
+const { size, class: className, eyes = false, state = "idle", label, carry, ...data } = Astro.props;
+
+const [Cx, Cy] = LOGO.center;
+const [vx, vy, vw, vh] = LOGO.viewBox.symbol;
+// viewBox locale centrato sul guscio, identico a quello del simbolo del logo
+const viewBox = `${vx - Cx} ${vy - Cy} ${vw} ${vh}`;
+const Tag = label ? "button" : "span";
+---
+
+<Tag
+  class:list={["tortoise relative inline-block align-middle text-night", label && "cursor-pointer rounded-full", className]}
+  style={size ? `width:${size}px;height:${size}px` : undefined}
+  type={label ? "button" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  data-tortoise
+  data-tortoise-state={state}
+  data-tortoise-carry={carry}
+  {...data}
+>
+  <svg class="block h-full w-full overflow-visible" viewBox={viewBox} fill="currentColor" focusable="false" aria-hidden="true">
+    <TortoiseParts eyes={eyes} carry={carry} />
+  </svg>
+</Tag>
+
+<script>
+  import { mountTortoises } from "../../lib/tortoise";
+  mountTortoises();
+</script>

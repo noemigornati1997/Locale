@@ -1,0 +1,25 @@
+---
+/** Stella a quattro punte, la stessa forma delle stelle del marchio. Decorativa. */
+interface Props {
+  size?: number;
+  class?: string;
+  /** attiva il "respiro" (data-twinkle, src/lib/motion.ts) */
+  twinkle?: boolean;
+  /** attributi data-* per le animazioni (es. data-sky-depth) */
+  [key: `data-${string}`]: string | boolean | undefined;
+}
+const { size = 14, class: className = "text-gold", twinkle = false, ...data } = Astro.props;
+---
+
+<svg
+  class:list={["star", className]}
+  width={size}
+  height={size}
+  viewBox="-7 -7 14 14"
+  fill="currentColor"
+  aria-hidden="true"
+  data-twinkle={twinkle ? "" : undefined}
+  {...data}
+>
+  <path d="M0-6.2Q1.24-1.24 6.2 0Q1.24 1.24 0 6.2Q-1.24 1.24-6.2 0Q-1.24-1.24 0-6.2Z" />
+</svg>

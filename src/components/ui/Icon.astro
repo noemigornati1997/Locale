@@ -1,0 +1,36 @@
+---
+/**
+ * Set di icone a linea su misura: griglia 24px, tratto 1.5px, angoli arrotondati.
+ * Nessuna emoji nel sito: ogni pittogramma passa da qui.
+ * Le icone sono decorative (aria-hidden) salvo quando ricevono un'etichetta.
+ */
+import { ICONS, type IconName } from "./icons";
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+  /** testo per i lettori di schermo; senza, l'icona è decorativa */
+  label?: string;
+  /** i tratti si disegnano al primo ingresso (fase 4) */
+  draw?: boolean;
+}
+const { name, size = 24, class: className, label, draw = false } = Astro.props;
+---
+
+<svg
+  class:list={["icon shrink-0", className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  data-draw={draw ? "" : undefined}
+  set:html={ICONS[name]}
+/>

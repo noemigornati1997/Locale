@@ -1,0 +1,38 @@
+---
+/**
+ * Pagina corsi: tre allestimenti in piccoli schemi a linee visti dall'alto.
+ * Nella fase 4 le sedie scivolano nella nuova posizione al passaggio del mouse.
+ */
+const chair = (x: number, y: number) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" rx="2.5"/>`;
+const platea = [
+  '<path d="M30 18h100" stroke-width="2.5"/>',
+  ...[46, 66, 86, 106].flatMap((y) => [40, 58, 76, 94, 112].filter((_, i) => !(y > 90 && i === 2)).map((x) => chair(x, y))),
+].join("");
+const tavolo = [
+  '<rect x="44" y="52" width="72" height="26" rx="5"/>',
+  ...[52, 68, 84, 100].flatMap((x) => [chair(x, 42), chair(x, 88)]),
+  chair(34, 65),
+  chair(126, 65),
+].join("");
+const libero = [
+  ...[[30, 36], [70, 36], [110, 36], [30, 82], [70, 82], [110, 82]].map(([x, y]) => `<rect x="${x! - 13}" y="${y! - 20}" width="26" height="40" rx="6"/>`),
+  '<circle cx="80" cy="124" r="5"/>',
+].join("");
+const schemi = [
+  { titolo: "A platea", testo: "Sedie in file, per presentazioni e incontri.", svg: platea },
+  { titolo: "Tavolo unico", testo: "Tutti attorno a un tavolo, per riunioni e laboratori.", svg: tavolo },
+  { titolo: "Spazio libero", testo: "Pavimento libero per yoga, pilates e attività a terra.", svg: libero },
+];
+---
+
+<ul class="grid gap-5 md:grid-cols-3" role="list">
+  {schemi.map((s) => (
+    <li class="group rounded-[var(--radius-card)] border border-line bg-ivory-soft p-6 md:p-8">
+      <div class="mb-6 rounded-2xl bg-ivory p-4 ring-1 ring-line">
+        <svg viewBox="0 0 160 136" class="w-full text-sage" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={`<rect x="6" y="6" width="148" height="124" rx="10" class="text-line" stroke="currentColor"/>${s.svg}`} />
+      </div>
+      <h3 class="mb-2 !text-[1.35rem]">{s.titolo}</h3>
+      <p class="text-small">{s.testo}</p>
+    </li>
+  ))}
+</ul>

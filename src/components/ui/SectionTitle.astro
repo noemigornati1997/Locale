@@ -1,0 +1,21 @@
+---
+/** Occhiello + titolo di sezione (con la parola chiave in corsivo passata in "em"). */
+interface Props {
+  eyebrow: string;
+  title: string;
+  em?: string;
+  id: string;
+  as?: "h1" | "h2";
+  center?: boolean;
+  class?: string;
+}
+const { eyebrow, title, em, id, as: H = "h2", center = false, class: className } = Astro.props;
+// Un H1 è in cima alla pagina: deve essere leggibile dal primo frame, quindi resta fermo
+const animate = H !== "h1";
+---
+
+<div class:list={["space-y-4", center && "mx-auto text-center", className]}>
+  <p class="eyebrow" data-reveal={animate ? "" : undefined}>{eyebrow}</p>
+  <H id={id} class:list={[H === "h1" && "text-h1"]} data-split={animate ? "words" : undefined}>{title}{em && <> <em>{em}</em></>}</H>
+  {Astro.slots.has("default") && <div class="max-w-[var(--container-text)] text-[1.08em]" class:list={[center && "mx-auto"]} data-reveal={animate ? "" : undefined}><slot /></div>}
+</div>

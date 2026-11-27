@@ -1,0 +1,129 @@
+---
+/**
+ * 1. Hero (docs/BRIEF.md, 6.1).
+ * Titolo fisso e, sotto, "Per" + un'occasione a rotazione (src/content/hero.json):
+ * a ogni occasione si accende una stella della W, cambia la foto nella cupola,
+ * compaiono due messaggi in chat e un filo oro corre lungo l'arco come un timer.
+ * Il markup è già lo stato statico (prima occasione, tutte le stelle accese): così lo vede
+ * chi non ha JavaScript o ha chiesto di ridurre il movimento. Il movimento è in src/lib/motion.ts.
+ */
+import { Picture } from "astro:assets";
+import Dome from "../brand/Dome.astro";
+import Star from "../brand/Star.astro";
+import HeroConstellation from "../brand/HeroConstellation.astro";
+import Button from "../ui/Button.astro";
+import Chip from "../ui/Chip.astro";
+import { SETTINGS, capienza } from "../../lib/site";
+import { getOccasioni, getHeroOccasioni } from "../../lib/content";
+import fotoPiccola1 from "../../assets/foto/pizzette-01.jpg";
+import fotoPiccola2 from "../../assets/foto/bimbi-angolo-01.jpg";
+
+const occasioni = await getOccasioni();
+const rotazione = await getHeroOccasioni();
+const elenco = rotazione.map((o) => o.testo);
+const perTutte = `Per ${elenco.slice(0, -1).join(", ")} e ${elenco.at(-1)}.`;
+
+const ombra = "shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--night)_45%,transparent)]";
+const nuvoletta =
+  "relative w-fit max-w-[15.5rem] rounded-[18px] bg-ivory-soft px-4 py-2.5 text-[0.9375rem] leading-snug text-text shadow-[0_12px_28px_-14px_color-mix(in_oklab,var(--night-deep)_55%,transparent),0_1px_2px_color-mix(in_oklab,var(--night-deep)_12%,transparent)] after:absolute after:bottom-0 after:size-3 after:bg-inherit after:content-['']";
+---
+
+<section id="top" class="relative overflow-hidden pt-14 pb-20 md:pt-20 lg:pt-24 lg:pb-28" aria-labelledby="hero-titolo" data-hero>
+  <Star size={14} class="absolute top-[12%] left-[46%] text-gold opacity-70" twinkle />
+  <Star size={10} class="absolute top-[64%] left-[4%] text-gold opacity-60" twinkle />
+  <Star size={18} class="absolute top-[8%] right-[6%] hidden text-gold opacity-60 lg:block" twinkle />
+
+  <div class="wrap grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
+    <div class="space-y-7 lg:col-span-7">
+      <p class="eyebrow">{SETTINGS.comune} centro · <span class="whitespace-nowrap">sala per {capienza} persone</span></p>
+      <h1 id="hero-titolo" class="text-[clamp(2.5rem,1.55rem+3.9vw,4.4rem)] leading-[1.05]">
+        Uno spazio tutto vostro,
+        <em class="block">per tutto il tempo che serve.</em>
+      </h1>
+
+      <!-- Riga a rotazione: i lettori di schermo leggono la frase con tutte le occasioni -->
+      <div class="flex items-center gap-4">
+        <HeroConstellation class="w-20 shrink-0 sm:w-24" />
+        <p class="font-body text-[clamp(1.15rem,1.02rem+0.55vw,1.4rem)] font-medium text-night" aria-hidden="true" aria-live="off">
+          Per{" "}<span class="-my-[0.2em] inline-grid overflow-y-clip py-[0.2em] align-bottom">
+            {rotazione.map((o, i) => (
+              <span class:list={["col-start-1 row-start-1 whitespace-nowrap", i > 0 && "invisible"]} data-hero-word>{o.testo}</span>
+            ))}
+          </span>
+        </p>
+        <p class="sr-only">{perTutte}</p>
+      </div>
+
+      <p class="max-w-[34rem] text-[1.12em]">{SETTINGS.frase}. Voi portate il cibo e gli invitati, a pulire pensiamo noi.</p>
+      <div class="flex flex-wrap gap-3">
+        <Button href="#contatti" icon="whatsapp">Chiedi disponibilità</Button>
+        <Button href="#spazio" variant="secondary">Scopri lo spazio</Button>
+      </div>
+      <div class="space-y-3 pt-2">
+        <p class="text-small text-sage-ink" id="hero-chip">Cosa volete organizzare?</p>
+        <ul class="flex flex-wrap gap-2" aria-labelledby="hero-chip">
+          {occasioni.map((o) => (
+            <li><Chip href={`#occasione-${o.id}`} data-occasione={o.id}>{o.data.chip}</Chip></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="relative lg:col-span-5 lg:pl-2">
+      <div class="relative ml-auto w-full max-w-[520px]">
+        <!-- Cupola: una foto per occasione, sovrapposte -->
+        <div class="relative overflow-hidden rounded-[var(--radius-dome)] bg-line" style="aspect-ratio:4/5">
+          {rotazione.map((o, i) => (
+            <Picture
+              src={o.foto}
+              alt={o.alt}
+              widths={[400, 640, 960]}
+              sizes="(min-width: 1024px) 38vw, 100vw"
+              formats={["avif", "webp"]}
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchpriority={i === 0 ? "high" : "auto"}
+              decoding="async"
+              class:list={["absolute inset-0 h-full w-full", i > 0 && "opacity-0"]}
+              style={`object-fit:cover;object-position:${o.posizione}`}
+              data-hero-photo
+            />
+          ))}
+        </div>
+
+        <!-- Filo oro lungo l'arco della cupola: fa da timer per ogni occasione -->
+        <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-gold" viewBox="0 0 100 125" fill="none" aria-hidden="true">
+          <path d="M-2.5 50A52.5 52.5 0 0 1 102.5 50" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1" data-hero-arc />
+        </svg>
+
+        <!-- Nuvolette chat: due messaggi per occasione -->
+        <div class="pointer-events-none absolute inset-x-4 top-[38%] z-10 grid sm:inset-x-6 lg:-left-10 lg:right-12" aria-hidden="true">
+          {rotazione.map((o, i) => (
+            <div class:list={["col-start-1 row-start-1 grid gap-2 self-start", i > 0 && "invisible"]} data-hero-chat>
+              <p class:list={[nuvoletta, "rounded-bl-[4px] after:-left-1.5 after:[clip-path:polygon(100%_0,100%_100%,0_100%)]"]}>{o.messaggi[0]}</p>
+              <p class:list={[nuvoletta, "justify-self-end rounded-br-[4px] after:-right-1.5 after:[clip-path:polygon(0_0,100%_100%,0_100%)]"]}>{o.messaggi[1]}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Le due foto piccole fluttuano (il contenitore esterno resta libero per il parallax) -->
+      <div class="absolute -bottom-8 -left-2 w-[38%] max-w-[210px] lg:-left-4" data-parallax="0.1">
+        <div class:list={["rounded-[var(--radius-photo)] border-[6px] border-ivory", ombra]} data-hero-float>
+          <Dome src={fotoPiccola1} alt="Teglie di pizzette e focaccine pronte su un tavolo di festa." shape="rounded" ratio="1/1" widths={[240, 420]} sizes="210px" class="!rounded-[24px]" />
+        </div>
+      </div>
+      <div class="absolute top-10 -right-2 hidden w-[30%] max-w-[170px] sm:block lg:-right-6" data-parallax="0.15">
+        <div class:list={["rounded-[var(--radius-dome)] border-[6px] border-ivory", ombra]} data-hero-float>
+          <Dome src={fotoPiccola2} alt="Un bambino gioca con uno xilofono colorato sul tappeto." ratio="3/4" widths={[200, 340]} sizes="170px" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initHero } from "../../lib/motion";
+
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  if (hero) initHero(hero);
+</script>

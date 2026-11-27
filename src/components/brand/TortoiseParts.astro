@@ -1,0 +1,125 @@
+---
+/**
+ * Il disegno della tartaruga, diviso in parti animabili, in coordinate locali (centro del guscio = 0,0).
+ * Lo usano Tortoise.astro (mascotte a sé) e Logo.astro (la "O" del logo, viva nell'header):
+ * le forme arrivano da logo-data.ts, quindi è sempre identica al logo.
+ *
+ * Ogni gruppo animabile ha il perno nella propria origine: collo, spalle e anche, attacco della coda.
+ * Gruppi (data-t): heading, body, shell, look, head, eyes, leg-fl, leg-fr, leg-bl, leg-br, tail, carry, fx.
+ */
+import { LOGO } from "./logo-data";
+
+interface Props {
+  /** occhi minimi: solo per la mascotte grande */
+  eyes?: boolean;
+  /** oggetto visibile all'avvio */
+  carry?: "star" | "envelope" | "phone" | "toy";
+  /** oggetti da portare ed effetti (stelline, "z"): servono solo alle tartarughe vive */
+  extras?: boolean;
+}
+const { eyes = false, carry, extras = true } = Astro.props;
+
+const [Cx, Cy] = LOGO.center;
+const uid = Math.random().toString(36).slice(2, 8);
+const g = LOGO.gap;
+const fmt = (n: number) => Math.round(n * 100) / 100;
+/** sposta un tracciato del logo nel sistema locale con origine nel perno (px, py) */
+const toPivot = (px: number, py: number) => `translate(${fmt(-(Cx + px))} ${fmt(-(Cy + py))})`;
+
+// Perni: collo sul bordo alto del guscio, coda sul bordo basso,
+// spalle e anche a 7/10 della distanza tra il centro e la zampa (nascoste sotto il guscio)
+const NECK = { x: 0, y: -36 };
+const TAIL = { x: 0, y: 34 };
+const names = ["leg-fl", "leg-fr", "leg-bl", "leg-br"] as const;
+const legs = LOGO.legs.map((l, i) => {
+  const lx = Number(l.cx) - Cx;
+  const ly = Number(l.cy) - Cy;
+  const px = fmt(lx * 0.7);
+  const py = fmt(ly * 0.7);
+  return { name: names[i]!, px, py, cx: fmt(lx - px), cy: fmt(ly - py), rx: l.rx, ry: l.ry, rot: l.rot };
+});
+
+const STAR = "M0-6.2Q1.24-1.24 6.2 0Q1.24 1.24 0 6.2Q-1.24 1.24-6.2 0Q-1.24-1.24 0-6.2Z";
+const burst = Array.from({ length: 5 }, (_, i) => (i * 72 - 90) * (Math.PI / 180));
+---
+
+<defs>
+  <!-- La fessura tra guscio e corpo: testa e zampe che rientrano spariscono qui sotto -->
+  <mask id={`t-gap-${uid}`} maskUnits="userSpaceOnUse" x="-120" y="-140" width="240" height="280">
+    <rect x="-120" y="-140" width="240" height="280" fill="#fff" />
+    <ellipse cx="0" cy="0" rx={g.rx} ry={g.ry} fill="#000" />
+  </mask>
+</defs>
+
+<g data-t="heading">
+  <g data-t="body">
+    <g mask={`url(#t-gap-${uid})`}>
+      <g transform={`translate(${TAIL.x} ${TAIL.y})`}>
+        <g class="tail" data-t="tail"><path d={LOGO.tail} transform={toPivot(TAIL.x, TAIL.y)} /></g>
+      </g>
+      {legs.map((l) => (
+        <g transform={`translate(${l.px} ${l.py})`}>
+          <g class={l.name} data-t={l.name}>
+            <ellipse cx={l.cx} cy={l.cy} rx={l.rx} ry={l.ry} transform={`rotate(${l.rot} ${l.cx} ${l.cy})`} />
+          </g>
+        </g>
+      ))}
+      <g transform={`translate(${NECK.x} ${NECK.y})`}>
+        <g data-t="look">
+          <g class="head" data-t="head">
+            <path d={LOGO.head} transform={toPivot(NECK.x, NECK.y)} />
+            {eyes && (
+              <g class="eyes fill-ivory" data-t="eyes">
+                <ellipse cx="-3.7" cy="-17.5" rx="1.45" ry="1.65" />
+                <ellipse cx="3.7" cy="-17.5" rx="1.45" ry="1.65" />
+              </g>
+            )}
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <g class="shell" data-t="shell">
+      <path d={LOGO.shell} fill-rule="evenodd" transform={toPivot(0, 0)} />
+    </g>
+
+    {extras && (
+      <g data-t="carry" stroke-linecap="round" stroke-linejoin="round">
+        <g data-item="star" opacity={carry === "star" ? 1 : 0} class="text-gold">
+          <path d={STAR} transform="scale(2.1)" />
+        </g>
+        <g data-item="envelope" opacity={carry === "envelope" ? 1 : 0}>
+          <rect x="-11" y="-7.5" width="22" height="15" rx="2.5" class="fill-ivory-soft stroke-night" stroke-width="1.6" />
+          <path d="M-10 -6 0 1.5 10 -6" fill="none" class="stroke-night" stroke-width="1.6" />
+          <path d={STAR} transform="translate(7.5 4) scale(0.45)" class="fill-gold" />
+        </g>
+        <g data-item="phone" opacity={carry === "phone" ? 1 : 0}>
+          <rect x="-7" y="-11.5" width="14" height="23" rx="3.2" class="fill-ivory-soft stroke-night" stroke-width="1.6" />
+          <path d="M-2.2 8h4.4" fill="none" class="stroke-night" stroke-width="1.6" />
+          <path d="M-3.5 -5.5h7M-3.5 -1.5h4.5" fill="none" class="stroke-gold" stroke-width="1.6" />
+        </g>
+        <g data-item="toy" opacity={carry === "toy" ? 1 : 0}>
+          <rect x="-8.5" y="-8.5" width="17" height="17" rx="2.5" class="fill-gold-soft stroke-night" stroke-width="1.6" />
+          <path d={STAR} transform="scale(0.8)" class="fill-gold" />
+        </g>
+      </g>
+    )}
+  </g>
+</g>
+
+{extras && (
+  <g data-t="fx" class="pointer-events-none">
+    <g class="text-gold" data-t="burst">
+      {burst.map((a) => (
+        <path d={STAR} opacity="0" data-dx={fmt(Math.cos(a) * 52)} data-dy={fmt(Math.sin(a) * 52)} />
+      ))}
+    </g>
+    <g data-t="zzz" fill="none" class="stroke-sage" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      {[0, 1, 2].map((i) => (
+        <g transform={`translate(${14 + i * 8} ${-54 - i * 9}) scale(${0.8 + i * 0.2})`}>
+          <path d="M-3.5 -3.5h7l-7 7h7" opacity="0" data-z />
+        </g>
+      ))}
+    </g>
+  </g>
+)}

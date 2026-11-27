@@ -1,0 +1,118 @@
+---
+/**
+ * Pagina temporanea (fase 2 del nuovo hero): la mascotte e un bottone per ogni stato.
+ * Il cursore sul palco fa girare la testa (lookAt). Da togliere a fine lavori.
+ */
+import Base from "../../layouts/Base.astro";
+import Tortoise from "../../components/brand/Tortoise.astro";
+import Logo from "../../components/brand/Logo.astro";
+import { SETTINGS } from "../../lib/site";
+
+const stati = [
+  ["idle", "Idle"],
+  ["walk", "Cammina"],
+  ["hide", "Nasconditi"],
+  ["peek", "Sbircia"],
+  ["sleep", "Dormi"],
+  ["hop", "Saltello"],
+  ["move", "Vai in un punto"],
+  ["home", "Torna al centro"],
+] as const;
+const oggetti = [
+  ["star", "Stella"],
+  ["envelope", "Busta"],
+  ["phone", "Telefono"],
+  ["toy", "Giocattolo"],
+  ["", "Niente"],
+] as const;
+const bottone =
+  "inline-flex min-h-11 items-center rounded-full border border-night/40 px-4 text-small font-medium text-night hover:border-night hover:bg-ivory-soft aria-pressed:bg-night aria-pressed:text-ivory";
+---
+
+<Base title={`Mascotte · ${SETTINGS.nome}`} description="Pagina di verifica della mascotte." noindex>
+  <div class="wrap space-y-12 py-16 md:py-24">
+    <header class="space-y-3">
+      <p class="eyebrow">Verifica · fase 2</p>
+      <h1 class="!text-h2">La tartaruga, <em>senza fretta</em></h1>
+      <p class="max-w-[60ch]">Ricavata dalla “O” del logo, con le stesse forme. Passate il cursore sul palco: la testa vi segue. Il bottone in basso a destra è la versione cliccabile.</p>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div class="relative h-[460px] overflow-hidden rounded-[var(--radius-card)] border border-line bg-ivory-soft md:h-[560px]" data-stage>
+        <div class="absolute top-1/2 left-1/2 -mt-[110px] -ml-[110px]">
+          <Tortoise size={220} eyes data-main />
+        </div>
+      </div>
+
+      <div class="space-y-8">
+        <fieldset class="space-y-3">
+          <legend class="eyebrow mb-3">Stati</legend>
+          <div class="flex flex-wrap gap-2">
+            {stati.map(([id, testo]) => <button type="button" class={bottone} data-action={id}>{testo}</button>)}
+          </div>
+        </fieldset>
+        <fieldset class="space-y-3">
+          <legend class="eyebrow mb-3">Carry · sul guscio</legend>
+          <div class="flex flex-wrap gap-2">
+            {oggetti.map(([id, testo]) => <button type="button" class={bottone} data-carry={id}>{testo}</button>)}
+          </div>
+        </fieldset>
+        <p class="text-small text-sage-ink">Stato attuale: <strong class="font-medium text-night" data-current>idle</strong></p>
+      </div>
+    </div>
+
+    <section class="space-y-6" aria-labelledby="istanze">
+      <h2 id="istanze" class="!text-h3">Più istanze, <em>indipendenti</em></h2>
+      <div class="flex flex-wrap items-end gap-10 rounded-[var(--radius-card)] border border-line bg-ivory-soft p-8">
+        <figure class="grid justify-items-center gap-3"><Tortoise size={48} /><figcaption class="text-small text-sage-ink">48px · idle</figcaption></figure>
+        <figure class="grid justify-items-center gap-3"><Tortoise size={64} state="sleep" /><figcaption class="text-small text-sage-ink">64px · sleep</figcaption></figure>
+        <figure class="grid justify-items-center gap-3"><Tortoise size={64} carry="envelope" data-walker /><figcaption class="text-small text-sage-ink">64px · walk + busta</figcaption></figure>
+        <figure class="grid justify-items-center gap-3"><Tortoise size={96} eyes label="Fai fare un saltello a Cassiopea" /><figcaption class="text-small text-sage-ink">96px · bottone</figcaption></figure>
+        <figure class="grid justify-items-center gap-3">
+          <Logo variant="compact" label={false} class="h-[42px] w-auto" />
+          <figcaption class="text-small text-sage-ink">Riferimento: il logo</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { getTortoise, mountTortoises, type TortoiseItem } from "../../lib/tortoise";
+
+  mountTortoises();
+  const stage = document.querySelector<HTMLElement>("[data-stage]")!;
+  const main = getTortoise(document.querySelector("[data-main]"))!;
+  const current = document.querySelector<HTMLElement>("[data-current]")!;
+  const show = () => (current.textContent = main.state + (main.item ? ` + ${main.item}` : ""));
+
+  getTortoise(document.querySelector("[data-walker]"))?.walk();
+
+  document.querySelectorAll<HTMLButtonElement>("[data-action]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const a = b.dataset.action;
+      const box = stage.getBoundingClientRect();
+      const p = a === "move" ? { x: (Math.random() - 0.5) * (box.width - 260), y: (Math.random() - 0.5) * (box.height - 260) } : { x: 0, y: 0 };
+      const run =
+        a === "idle" ? main.idle() :
+        a === "walk" ? main.walk() :
+        a === "hide" ? main.hide() :
+        a === "peek" ? main.peek() :
+        a === "sleep" ? main.sleep() :
+        a === "hop" ? main.hop() :
+        main.moveTo(p.x, p.y, { speed: 60 });
+      show();
+      await run;
+      show();
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>("[data-carry]").forEach((b) =>
+    b.addEventListener("click", () => {
+      void main.carry((b.dataset.carry || null) as TortoiseItem | null);
+      show();
+    }),
+  );
+
+  stage.addEventListener("pointermove", (e) => main.lookAt(e.clientX, e.clientY));
+  stage.addEventListener("pointerleave", () => main.lookAway());
+</script>

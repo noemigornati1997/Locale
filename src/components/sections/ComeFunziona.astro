@@ -1,0 +1,57 @@
+---
+/**
+ * 5. Come funziona: cinque passi, uno per stella.
+ * Desktop: disposti come le stelle della W e collegati dalla linea. Mobile: lista verticale con linea oro a lato.
+ * Mentre si scorre la linea si disegna e ogni passo si accende quando la raggiunge (initSteps in src/lib/motion.ts).
+ * Senza JavaScript o con "riduci movimento": linea intera e tutti i passi accesi.
+ */
+import SectionTitle from "../ui/SectionTitle.astro";
+
+const passi = [
+  { titolo: "Scriveteci", testo: "Su WhatsApp, con l’occasione e quanti siete." },
+  { titolo: "Scegliete data e fascia", testo: "Pomeriggio, sera o giornata intera." },
+  { titolo: "Confermate", testo: "Con una piccola cauzione, che vi restituiamo." },
+  { titolo: "Ritirate le chiavi", testo: "La prima volta di persona, poi con la cassetta a codice." },
+  { titolo: "Festeggiate", testo: "Alle pulizie pensiamo noi." },
+];
+// Altezze della W di Cassiopea (in px) per la disposizione su desktop
+const W = [40, 150, 70, 130, 0];
+const STAR = "M0-6.2Q1.24-1.24 6.2 0Q1.24 1.24 0 6.2Q-1.24 1.24-6.2 0Q-1.24-1.24 0-6.2Z";
+---
+
+<section id="come-funziona" class="scroll-mt-24 bg-ivory-soft py-24 lg:py-36" aria-labelledby="come-titolo">
+  <div class="wrap">
+    <SectionTitle eyebrow="Come funziona" title="Cinque passi," em="zero pensieri" id="come-titolo" />
+
+    <div class="relative mt-14 lg:mt-24" data-steps>
+      <!-- Linea della costellazione (desktop) -->
+      <svg class="absolute inset-x-0 top-0 hidden h-[170px] w-full text-gold lg:block" viewBox="0 0 100 170" preserveAspectRatio="none" fill="none" aria-hidden="true" data-steps-line>
+        <polyline points={W.map((y, i) => `${10 + i * 20},${y + 10}`).join(" ")} stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+      </svg>
+      <!-- Filo oro a lato (mobile): si allunga mentre si scorre, sopra la traccia tenue del bordo -->
+      <span class="absolute top-0 left-0 h-full w-px bg-gold lg:hidden" aria-hidden="true" data-steps-rail></span>
+
+      <ol class="relative space-y-10 border-l border-gold/25 pl-8 lg:grid lg:grid-cols-5 lg:gap-6 lg:space-y-0 lg:border-0 lg:pl-0">
+        {passi.map((p, i) => (
+          <li class="relative lg:text-center" style={`--w:${W[i]}px`} data-step>
+            <div class="lg:mt-[var(--w)]">
+              <svg class="absolute top-1 -left-[42px] h-5 w-5 bg-ivory-soft text-gold lg:static lg:mx-auto lg:mb-6 lg:h-5 lg:w-5" viewBox="-7 -7 14 14" fill="currentColor" aria-hidden="true" data-step-star><path d={STAR} /></svg>
+              <div data-step-text>
+                <p class="eyebrow mb-2">Passo {i + 1}</p>
+                <h3 class="mb-2 !text-[1.35rem]">{p.titolo}</h3>
+                <p class="text-small lg:mx-auto lg:max-w-[14rem]">{p.testo}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initSteps } from "../../lib/motion";
+
+  const steps = document.querySelector<HTMLElement>("[data-steps]");
+  if (steps) void initSteps(steps);
+</script>

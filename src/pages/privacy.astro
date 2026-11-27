@@ -1,0 +1,22 @@
+---
+/** Informativa privacy e cookie (testo da fornire) e crediti delle foto. */
+import Base from "../layouts/Base.astro";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+import SectionTitle from "../components/ui/SectionTitle.astro";
+import { SETTINGS } from "../lib/site";
+---
+
+<Base title={`Privacy e cookie · ${SETTINGS.nome}`} description={`Informativa privacy e cookie di ${SETTINGS.nome}.`}>
+  <Header slot="header" home={false} cta="/#contatti" />
+  <div class="wrap max-w-3xl space-y-12 py-20 lg:py-28">
+    <SectionTitle eyebrow="Informativa" title="Privacy" em="e cookie" id="privacy-titolo" as="h1" />
+    <p><span class="placeholder">[TESTO PRIVACY E COOKIE]</span></p>
+    <p>Il sito non salva i dati del form: il messaggio si apre direttamente su WhatsApp.</p>
+    <section id="crediti" class="space-y-4 scroll-mt-24">
+      <h2 class="!text-h3">Crediti delle foto</h2>
+      <p>Le foto sono indicative e verranno sostituite con quelle del locale. Provengono da Unsplash e Pexels (licenze d’uso gratuite), da immagini generate con Canva e da foto fornite dal gestore.</p>
+    </section>
+  </div>
+  <Footer slot="footer" home={false} />
+</Base>

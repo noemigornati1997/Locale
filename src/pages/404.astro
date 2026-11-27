@@ -1,0 +1,23 @@
+---
+/** Pagina non trovata. La mascotte che gira in tondo arriva nella fase 6 del nuovo hero. */
+import Base from "../layouts/Base.astro";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+import Logo from "../components/brand/Logo.astro";
+import Button from "../components/ui/Button.astro";
+import { SETTINGS } from "../lib/site";
+---
+
+<Base title={`Pagina non trovata · ${SETTINGS.nome}`} description="Questa pagina non esiste." noindex>
+  <Header slot="header" home={false} cta="/#contatti" />
+  <div class="wrap flex flex-col items-center py-24 text-center lg:py-36">
+    <Logo variant="symbol" label={false} class="mb-10 h-24 w-24" />
+    <p class="eyebrow mb-4">Errore 404</p>
+    <h1 class="max-w-[16ch] !text-h2">Anche Cassiopea <em>si è persa.</em></h1>
+    <p class="mt-6 max-w-md">Ma arriva sempre, prima o poi. La pagina che cercate non c’è: ripartite dalla home.</p>
+    <div class="mt-10">
+      <Button href="/">Torna alla home</Button>
+    </div>
+  </div>
+  <Footer slot="footer" home={false} />
+</Base>

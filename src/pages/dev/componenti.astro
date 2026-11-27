@@ -1,0 +1,252 @@
+---
+/**
+ * Pagina di verifica della fase 1: tutti i componenti base e il logo nelle sue versioni.
+ * Non indicizzata. Verrà tolta prima della pubblicazione.
+ */
+import Base from "../../layouts/Base.astro";
+import Logo from "../../components/brand/Logo.astro";
+import Star from "../../components/brand/Star.astro";
+import ConstellationLine from "../../components/brand/ConstellationLine.astro";
+import Dome from "../../components/brand/Dome.astro";
+import Button from "../../components/ui/Button.astro";
+import Chip from "../../components/ui/Chip.astro";
+import Card from "../../components/ui/Card.astro";
+import Accordion from "../../components/ui/Accordion.astro";
+import Icon from "../../components/ui/Icon.astro";
+import { ICONS, type IconName } from "../../components/ui/icons";
+import { SETTINGS, PREZZI, prezziDisponibili, isPlaceholder, capienza } from "../../lib/site";
+import { waUrl } from "../../lib/whatsapp";
+import { getOccasioni, getFaq, getRegole } from "../../lib/content";
+
+const occasioni = await getOccasioni();
+const faq = await getFaq();
+const regole = await getRegole();
+const hero = occasioni[0]!;
+
+const palette = [
+  ["ivory", "#F5EFE3", "Sfondo principale", "bg-ivory"],
+  ["ivory-soft", "#FBF8F2", "Card, superfici rialzate", "bg-ivory-soft"],
+  ["line", "#DDD3C2", "Bordi e divisori", "bg-line"],
+  ["night", "#4D5C45", "Titoli, sezioni scure", "bg-night"],
+  ["night-deep", "#2F3A2B", "Footer, la notte", "bg-night-deep"],
+  ["sage", "#6F8467", "Elementi grafici", "bg-sage"],
+  ["sage-ink", "#56694F", "Testo piccolo salvia", "bg-sage-ink"],
+  ["sage-light", "#C8D5BE", "Dettagli su scuro", "bg-sage-light"],
+  ["gold", "#C9A14A", "Stelle e accenti", "bg-gold"],
+  ["gold-soft", "#E8D7A8", "Glow, evidenziati", "bg-gold-soft"],
+  ["text", "#2B3327", "Testo corrente", "bg-text"],
+  ["moss", "#4D5C45", "Colore del logo", "bg-moss"],
+] as const;
+
+const iconNames = Object.keys(ICONS) as IconName[];
+const waProva = waUrl("Vorrei sapere se lo spazio è libero per una data. Mi dite disponibilità e prezzi?");
+---
+
+<Base title={`Prova componenti · ${SETTINGS.nome}`} description="Pagina di verifica dei componenti del sito." noindex>
+  <div class="wrap space-y-28 py-20 md:space-y-36 md:py-28">
+    <header class="max-w-[var(--container-text)] space-y-5">
+      <p class="eyebrow">Fase 1 · Fondamenta</p>
+      <h1>Un posto dove <em>ritrovarsi</em></h1>
+      <p class="text-[1.15em]">Pagina di prova con logo, token, componenti base e icone. Il sito vero arriva nella fase 2.</p>
+    </header>
+
+    <!-- LOGO -->
+    <section aria-labelledby="t-logo" class="space-y-10">
+      <div class="space-y-3">
+        <p class="eyebrow">Marchio</p>
+        <h2 id="t-logo">Il logo, <em>in tre versioni</em></h2>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <figure class="grid place-items-center gap-6 rounded-[var(--radius-card)] border border-line bg-ivory-soft p-10 md:p-16">
+          <Logo variant="full" class="w-full max-w-[440px]" />
+          <figcaption class="eyebrow">Completo · con sottotitolo</figcaption>
+        </figure>
+        <figure class="on-dark grid place-items-center gap-6 rounded-[var(--radius-card)] bg-night-deep p-10 md:p-16">
+          <Logo variant="full" tone="negative" class="w-full max-w-[440px]" />
+          <figcaption class="eyebrow">Negativo · per il footer</figcaption>
+        </figure>
+        <figure class="grid place-items-center gap-6 rounded-[var(--radius-card)] border border-line bg-ivory-soft p-10">
+          <Logo variant="compact" class="w-full max-w-[220px]" />
+          <figcaption class="eyebrow">Header desktop · solo scritta</figcaption>
+        </figure>
+        <figure class="grid place-items-center gap-6 rounded-[var(--radius-card)] border border-line bg-ivory-soft p-10">
+          <div class="flex items-end gap-8">
+            <Logo variant="symbol" class="h-28 w-28" />
+            <Logo variant="symbol" class="h-12 w-12" />
+            <img src="/favicon.svg" alt="Favicon" width="32" height="32" />
+            <img src="/favicon.svg" alt="Favicon piccola" width="16" height="16" />
+          </div>
+          <figcaption class="eyebrow">Simbolo · header mobile e favicon</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PALETTE -->
+    <section aria-labelledby="t-palette" class="space-y-10">
+      <div class="space-y-3">
+        <p class="eyebrow">Token</p>
+        <h2 id="t-palette">Palette, <em>dal giorno alla notte</em></h2>
+      </div>
+      <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {palette.map(([nome, hex, uso, cls]) => (
+          <li class="overflow-hidden rounded-[var(--radius-card)] border border-line bg-ivory-soft">
+            <div class:list={["h-24 border-b border-line", cls]} />
+            <div class="space-y-1 p-4">
+              <p class="font-medium text-night"><code>--{nome}</code></p>
+              <p class="text-small text-sage-ink">{hex}</p>
+              <p class="text-small">{uso}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- TIPOGRAFIA -->
+    <section aria-labelledby="t-tipo" class="space-y-10">
+      <div class="space-y-3">
+        <p class="eyebrow">Tipografia</p>
+        <h2 id="t-tipo">Tre ruoli, <em>scala fluida</em></h2>
+      </div>
+      <div class="space-y-8 rounded-[var(--radius-card)] border border-line bg-ivory-soft p-6 md:p-12">
+        <p class="eyebrow">Occhiello · font-label, come il logo</p>
+        <p class="font-display text-h1 leading-[1.02] text-night">Un posto per <em>il compleanno</em></p>
+        <p class="font-display text-h2 leading-[1.08] text-night">Uno spazio, <em>tante occasioni</em></p>
+        <p class="font-display text-h3 text-night">Titolo di card · font-display</p>
+        <p class="max-w-[60ch]">Testo corrente in font-body (Jost), 17-19px con interlinea 1.6. {SETTINGS.frase}: una sala calda e accogliente per {capienza} persone, da affittare a ore. Voi portate il cibo e gli invitati, a pulire pensiamo noi.</p>
+        <p class="text-small text-sage-ink">Testo piccolo in salvia scuro (contrasto AA su avorio).</p>
+      </div>
+    </section>
+
+    <!-- BOTTONI E CHIP -->
+    <section aria-labelledby="t-bottoni" class="space-y-10">
+      <div class="space-y-3">
+        <p class="eyebrow">Interfaccia</p>
+        <h2 id="t-bottoni">Bottoni <em>e chip</em></h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <Button href={waProva} icon="whatsapp">Chiedi disponibilità</Button>
+        <Button href="#t-logo" variant="secondary">Scopri lo spazio</Button>
+        <Button variant="secondary" arrow>Bottone con freccia</Button>
+      </div>
+      <div class="on-dark flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-night p-8">
+        <Button href={waProva} variant="light" icon="whatsapp" arrow>Apri WhatsApp</Button>
+        <p class="text-small text-sage-light">Bottone chiaro sulle sezioni scure</p>
+      </div>
+      <div class="space-y-4">
+        <p class="eyebrow">Chip link (hero)</p>
+        <ul class="flex flex-wrap gap-3">
+          {occasioni.map((o) => <li><Chip href={`#occ-${o.id}`}>{o.data.chip}</Chip></li>)}
+        </ul>
+      </div>
+      <fieldset class="space-y-4">
+        <legend class="eyebrow mb-4">Chip a scelta singola (form)</legend>
+        <div class="flex flex-wrap gap-3">
+          {occasioni.map((o, i) => <Chip name="occasione-prova" value={o.id} checked={i === 0}>{o.data.chip}</Chip>)}
+          <Chip name="occasione-prova" value="altro">Altro</Chip>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- CARD -->
+    <section aria-labelledby="t-card" class="space-y-10">
+      <div class="space-y-3">
+        <p class="eyebrow">Superfici</p>
+        <h2 id="t-card">Card, cupole <em>e foto</em></h2>
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+        <Card>
+          <Icon name="table" size={32} class="mb-5 text-sage" />
+          <h3 class="mb-2">Tavoli e sedie</h3>
+          <p>Fino a {capienza} persone sedute, nonni compresi.</p>
+        </Card>
+        <Card shape="dome" class="text-center">
+          <p class="eyebrow mb-3">Pomeriggio</p>
+          <h3 class="mb-2">{prezziDisponibili ? "da … €" : "Prezzi su richiesta"}</h3>
+          <p class="text-small">Orario: <span class:list={[isPlaceholder(PREZZI.fasce[0]!.orario) && "placeholder"]}>{PREZZI.fasce[0]!.orario}</span></p>
+        </Card>
+        <Card dark>
+          <p class="eyebrow mb-3">Da noi</p>
+          <h3 class="mb-4">{SETTINGS.frase}.</h3>
+          <ul class="space-y-2 text-small">
+            {["Spazio per bimbi e per adulti", "Cibo, orari e invitati li decidete voi", "A pulire pensiamo noi"].map((t) => (
+              <li class="flex gap-3"><Star size={12} class="mt-1.5 shrink-0 text-gold" />{t}</li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+      <div class="grid items-end gap-6 md:grid-cols-[1.2fr_1fr]">
+        <Dome src={hero.data.foto} alt={hero.data.alt} ratio="4/5" priority />
+        <div class="space-y-6">
+          <Dome src={occasioni[1]!.data.foto} alt={occasioni[1]!.data.alt} shape="rounded" ratio="4/3" sizes="(min-width: 768px) 40vw, 100vw" />
+          <p class="text-small text-sage-ink">Foto in maschera a cupola e con angoli arrotondati (AVIF/WebP, lazy load).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FISARMONICA -->
+    <section aria-labelledby="t-faq" class="space-y-10">
+      <div class="space-y-3">
+        <p class="eyebrow">Fisarmonica</p>
+        <h2 id="t-faq">Prima che <em>ce lo chiediate</em></h2>
+      </div>
+      <div class="grid gap-12 lg:grid-cols-2">
+        <div class="space-y-4">
+          <h3>Domande frequenti</h3>
+          <Accordion items={faq} name="faq" open="cibo" />
+        </div>
+        <div class="space-y-4">
+          <h3>Le regole della casa</h3>
+          <ul class="divide-y divide-line border-y border-line">
+            {regole.map((r) => (
+              <li class="flex gap-4 py-4">
+                <Icon name={r.icona} class="mt-0.5 text-sage" />
+                <p><strong class="font-medium text-night">{r.titolo}.</strong> {r.testo}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ICONE -->
+    <section aria-labelledby="t-icone" class="space-y-10">
+      <div class="space-y-3">
+        <p class="eyebrow">Icone</p>
+        <h2 id="t-icone">Un set a linea, <em>niente emoji</em></h2>
+      </div>
+      <ul class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">
+        {iconNames.map((n) => (
+          <li class="grid place-items-center gap-3 rounded-2xl border border-line bg-ivory-soft px-2 py-5 text-night">
+            <Icon name={n} size={28} />
+            <span class="text-[0.75rem] text-sage-ink">{n}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- STELLE E COSTELLAZIONE -->
+    <section aria-labelledby="t-stelle" class="on-dark space-y-10 rounded-[var(--radius-photo)] bg-night-deep p-8 md:p-16">
+      <div class="space-y-3">
+        <p class="eyebrow">Elementi ricorrenti</p>
+        <h2 id="t-stelle">Stelle <em>e costellazione</em></h2>
+      </div>
+      <div class="flex items-end gap-6">
+        <Star size={10} /><Star size={16} /><Star size={24} /><Star size={36} />
+      </div>
+      <ConstellationLine variant="w" class="w-64" />
+      <ConstellationLine />
+    </section>
+
+    <!-- WHATSAPP -->
+    <section aria-labelledby="t-wa" class="space-y-6">
+      <div class="space-y-3">
+        <p class="eyebrow">Collegamenti</p>
+        <h2 id="t-wa">Link <em>WhatsApp</em></h2>
+      </div>
+      <p>Numero in settings.json: <span class:list={[isPlaceholder(SETTINGS.whatsapp) && "placeholder"]}>{SETTINGS.whatsapp || "[da inserire]"}</span></p>
+      <p class="text-small break-all text-sage-ink">{waProva}</p>
+    </section>
+
+    <ConstellationLine />
+  </div>
+</Base>

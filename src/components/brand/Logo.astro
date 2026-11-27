@@ -1,0 +1,56 @@
+---
+/**
+ * Logo Cassiopea, SVG inline (animabile per parti).
+ * variant: "full" scritta + sottotitolo · "compact" solo scritta · "symbol" solo tartaruga
+ * tone:    "color" verde del logo su chiaro · "negative" avorio su scuro
+ * live:    la tartaruga della "O" diventa la mascotte viva (src/lib/tortoise.ts), allineata al pixel:
+ *          stesse forme, stessa posizione, dentro lo stesso SVG della scritta.
+ * Parti con classe: wordmark, tagline, tortoise, shell, head, leg-fl…leg-br, tail
+ */
+import { LOGO } from "./logo-data";
+import TortoiseParts from "./TortoiseParts.astro";
+import { SETTINGS } from "../../lib/site";
+
+interface Props {
+  variant?: "full" | "compact" | "symbol";
+  tone?: "color" | "negative";
+  class?: string;
+  /** false se il logo è dentro un link che ha già il suo testo */
+  label?: boolean;
+  /** tartaruga viva (header) */
+  live?: boolean;
+}
+const { variant = "full", tone = "color", class: className, label = true, live = false } = Astro.props;
+const vb = LOGO.viewBox[variant].join(" ");
+const [Cx, Cy] = LOGO.center;
+const nomeCompleto = `${SETTINGS.nome}, ${SETTINGS.payoff.toLowerCase()}`;
+---
+
+<svg
+  class:list={["logo overflow-visible", tone === "negative" ? "text-ivory" : "text-moss", className]}
+  viewBox={vb}
+  fill="currentColor"
+  role={label ? "img" : undefined}
+  aria-label={label ? nomeCompleto : undefined}
+  aria-hidden={label ? undefined : "true"}
+  data-logo={variant}
+>
+  {variant !== "symbol" && (
+    <g class="wordmark">
+      <path d={LOGO.left} />
+      <path d={LOGO.right} />
+    </g>
+  )}
+  <g class="tortoise" transform={`translate(${Cx} ${Cy})`}>
+    <g data-tortoise={live ? "" : undefined} data-tortoise-state={live ? "idle" : undefined}>
+      <TortoiseParts extras={live} />
+    </g>
+  </g>
+  {variant === "full" && <path class="tagline" d={LOGO.tagline} />}
+</svg>
+
+<script>
+  // Avvia solo i loghi con live (data-tortoise); gli altri restano statici
+  import { mountTortoises } from "../../lib/tortoise";
+  mountTortoises();
+</script>

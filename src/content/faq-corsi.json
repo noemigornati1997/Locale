@@ -1,0 +1,7 @@
+[
+  { "id": "ricorrenza", "domanda": "Si può prenotare la sala ogni settimana?", "risposta": "Sì. Per i corsi fissiamo insieme un giorno e un orario ricorrenti, con un prezzo a pacchetto." },
+  { "id": "materiale", "domanda": "Possiamo lasciare il materiale in sala?", "risposta": "Per i corsi ricorrenti valutiamo insieme uno spazio dove lasciare tappetini o attrezzature." },
+  { "id": "fattura", "domanda": "Emettete fattura?", "risposta": "[DA CONFERMARE] Scriveteci i dati di fatturazione insieme alla richiesta." },
+  { "id": "orari", "domanda": "In che orari è disponibile?", "risposta": "Soprattutto nei giorni feriali, di giorno e in prima serata. Diteci l’orario che vi serve e vi diciamo se è libero." },
+  { "id": "allestimento", "domanda": "Chi sistema tavoli e sedie?", "risposta": "Ci dite l’allestimento che vi serve e lo troverete pronto." }
+]

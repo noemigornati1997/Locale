@@ -1,0 +1,20 @@
+{
+  "nome": "Cassiopea",
+  "payoff": "Incontri, feste e laboratori",
+  "frase": "Il salotto grande che a casa non hai",
+  "indirizzo": "[INDIRIZZO]",
+  "comune": "Ossona",
+  "provincia": "MI",
+  "cap": "20002",
+  "coordinate": null,
+  "mappa": "Ossona, Milano",
+  "whatsapp": "",
+  "whatsappVisibile": "[NUMERO WHATSAPP]",
+  "instagram": "[LINK INSTAGRAM]",
+  "facebook": "[LINK FACEBOOK]",
+  "dominio": "",
+  "capienza": { "min": 25, "max": 30 },
+  "capienzaCorsi": "[CAPIENZA CORSI]",
+  "ragioneSociale": "[RAGIONE SOCIALE]",
+  "partitaIva": "[PARTITA IVA]"
+}

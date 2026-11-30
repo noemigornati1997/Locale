@@ -16,7 +16,7 @@ interface Props {
 const { variante = "eventi" } = Astro.props;
 const occasioni = await getOccasioni();
 const scelte = [
-  ...occasioni.map((o) => ({ id: o.id, chip: o.data.chip, frase: o.data.nelMessaggio })),
+  ...occasioni.map((o) => ({ id: o.id, chip: o.data.nome, frase: o.data.nelMessaggio })),
   { id: "altro", chip: "Altro", frase: "un incontro" },
 ];
 const oggi = new Date().toISOString().slice(0, 10);

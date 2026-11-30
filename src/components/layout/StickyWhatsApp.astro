@@ -1,45 +1,47 @@
 ---
 /**
- * Bottone WhatsApp fisso: pillola in basso a destra (desktop), barra a tutta larghezza (mobile).
- * Comparsa dopo l'hero e scomparsa sui contatti: fase 3/4. Senza JavaScript resta sempre visibile.
+ * Bottone fisso in basso, solo su mobile e tablet (sotto 1024px): su desktop l'header,
+ * sempre visibile, ha già "Chiedi disponibilità", e un bottone flottante coprirebbe le card.
+ * Compare solo quando i bottoni dell'hero sono usciti dallo schermo e sparisce su contatti e footer,
+ * così non copre mai il fondo della pagina. Senza JavaScript resta sempre visibile
+ * (il footer ha già spazio in fondo su mobile).
+ * Porta al form contatti, che poi apre WhatsApp con data, fascia e persone.
  */
 import Icon from "../ui/Icon.astro";
 interface Props { href?: string }
 const { href = "#contatti" } = Astro.props;
 ---
 
-<div data-sticky-wa class="sticky-wa fixed transition-[transform,opacity] duration-500 ease-out data-[nascosto]:pointer-events-none data-[nascosto]:translate-y-[130%] data-[nascosto]:opacity-0 inset-x-0 bottom-0 z-40 p-3 lg:inset-x-auto lg:right-6 lg:bottom-6 lg:p-0" style="padding-bottom:max(0.75rem, env(safe-area-inset-bottom))">
+<div data-sticky-wa class="sticky-wa fixed inset-x-0 bottom-0 z-40 p-3 transition-[transform,opacity] duration-500 ease-out data-[nascosto]:pointer-events-none data-[nascosto]:translate-y-[130%] data-[nascosto]:opacity-0 lg:hidden" style="padding-bottom:max(0.75rem, env(safe-area-inset-bottom))">
   <a
     href={href}
     class="flex min-h-13 items-center justify-center gap-3 rounded-full bg-night px-6 py-3.5 font-medium text-ivory no-underline shadow-[0_12px_32px_-12px_color-mix(in_oklab,var(--night-deep)_60%,transparent)] transition-colors duration-[var(--dur-fast)] hover:bg-night-deep"
   >
-    <Icon name="whatsapp" size={22} class="text-gold" />
-    Chiedi disponibilità
+    <Icon name="calendar" size={22} />
+    Controlla le date libere
   </a>
 </div>
 
 <script>
-  // Compare dopo l'hero e si nasconde quando i contatti sono a schermo
+  // Visibile solo quando i bottoni dell'hero sono fuori schermo e né contatti né footer sono a schermo
   const bar = document.querySelector<HTMLElement>("[data-sticky-wa]");
-  const hero = document.querySelector("#top, main > section:first-of-type");
-  const contatti = document.querySelector("#contatti");
+  // sulle altre pagine (es. corsi) vale la prima sezione
+  const cta = document.querySelector("[data-hero-cta]") ?? document.querySelector("main > section:first-of-type");
+  const fondo = [...document.querySelectorAll("#contatti, body > footer, footer")];
   if (bar && "IntersectionObserver" in window) {
-    const stato = { hero: true, contatti: false };
+    const visibili = new Set<Element>();
     // Da nascosto è anche inert: niente focus da tastiera su un bottone invisibile
     const aggiorna = () => {
-      const nascosto = stato.hero || stato.contatti;
+      const nascosto = visibili.size > 0;
       bar.toggleAttribute("data-nascosto", nascosto);
       bar.inert = nascosto;
     };
+    if (cta) visibili.add(cta); // all'apertura i bottoni dell'hero sono a schermo
     aggiorna();
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.target === hero) stato.hero = e.isIntersecting;
-        if (e.target === contatti) stato.contatti = e.isIntersecting;
-      });
+      entries.forEach((e) => (e.isIntersecting ? visibili.add(e.target) : visibili.delete(e.target)));
       aggiorna();
-    }, { rootMargin: "0px 0px -20% 0px" });
-    if (hero) io.observe(hero);
-    if (contatti) io.observe(contatti);
+    });
+    [cta, ...fondo].forEach((el) => el && io.observe(el));
   }
 </script>

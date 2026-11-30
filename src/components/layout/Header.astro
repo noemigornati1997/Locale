@@ -49,19 +49,20 @@ const oMobile = 22; // simbolo da 44px, tartaruga al centro
     </div>
 
     <nav aria-label="Principale" class="hidden lg:block">
-      <ul class="label-caps flex items-center gap-7 text-night">
+      <ul class="flex items-center gap-7 font-body text-[1rem] font-medium text-night">
         {voci.map((v) => (
           <li>
-            <a href={v.href} class="rounded-sm py-2 no-underline decoration-gold decoration-2 underline-offset-8 hover:underline" aria-current={v.href === corrente ? "page" : undefined}>{v.testo}</a>
+            <a href={v.href} class="inline-flex min-h-11 items-center rounded-sm no-underline decoration-night/40 decoration-1 underline-offset-8 hover:underline aria-[current=page]:underline" aria-current={v.href === corrente ? "page" : undefined}>{v.testo}</a>
           </li>
         ))}
       </ul>
     </nav>
 
     <div class="flex items-center gap-3">
-      <Button href={cta} icon="whatsapp" arrow={false} class="!min-h-11 !px-5 text-[0.95rem]">
-        <span class="hidden sm:inline">Chiedi disponibilità</span><span class="sm:hidden">Scrivici</span>
-      </Button>
+      <Button href={cta} icon="whatsapp" arrow={false} class="!hidden !min-h-11 !px-5 text-[0.95rem] lg:!inline-flex">Chiedi disponibilità</Button>
+      <a href={cta} class="grid h-11 w-11 place-items-center rounded-full bg-night text-ivory transition-colors duration-[var(--dur-fast)] hover:bg-night-deep lg:hidden" aria-label="Chiedi disponibilità">
+        <Icon name="whatsapp" size={22} />
+      </a>
 
       <details class="mobile-menu group lg:hidden">
         <summary class="relative z-[70] grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full border border-line text-night group-open:border-ivory/30 group-open:text-ivory [&::-webkit-details-marker]:hidden" aria-label="Menu">
@@ -72,7 +73,7 @@ const oMobile = 22; // simbolo da 44px, tartaruga al centro
           <nav aria-label="Menu mobile">
             <ul class="space-y-2">
               {voci.map((v) => (
-                <li><a href={v.href} class="label-caps block py-3 !text-[1.375rem] !tracking-[0.12em] text-ivory no-underline">{v.testo}</a></li>
+                <li><a href={v.href} class="block py-3 font-body text-[1.5rem] font-medium text-ivory no-underline">{v.testo}</a></li>
               ))}
             </ul>
           </nav>

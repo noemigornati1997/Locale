@@ -5,36 +5,27 @@ import { ICONS, type IconName } from "./components/ui/icons";
 
 const iconName = z.enum(Object.keys(ICONS) as [IconName, ...IconName[]]);
 
-// Le occasioni: un file Markdown per occasione. Il testo sotto il frontmatter è la frase della card.
+// Le occasioni: un file Markdown per occasione, unica fonte per pillole e foto dell'hero,
+// sezione Occasioni e form contatti. Il testo sotto il frontmatter è la frase della card.
+// L'id è il nome del file: diventa l'àncora #occasioni-<id>.
 const occasioni = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/occasioni" }),
   schema: ({ image }) =>
     z.object({
       ordine: z.number(),
-      nome: z.string(),
-      chip: z.string(),
+      nome: z.string(), // uguale ovunque: pillole, lista, card, form
       titolo: z.string(),
       punti: z.array(z.string()).length(3),
-      foto: image(),
+      foto: image(), // foto della card nella sezione Occasioni
       alt: z.string().min(10),
+      inSala: z.string(), // hero: "La stessa sala, allestita per: un compleanno"
+      fotoHero: image(), // hero: la sala allestita per questa occasione
+      altHero: z.string().min(10),
+      posizioneHero: z.string().default("50% 50%"),
       cta: z.string(),
       nelMessaggio: z.string(), // es. "un compleanno dei bimbi", usato nel messaggio del form
-      whatsapp: z.string(),
+      whatsapp: z.string(), // messaggio precompilato del bottone nella card
       link: z.string().optional(),
-    }),
-});
-
-// Le occasioni a rotazione nell'hero: testo, foto della cupola e due messaggi in chat
-const hero = defineCollection({
-  loader: file("./src/content/hero.json"),
-  schema: ({ image }) =>
-    z.object({
-      id: z.string(),
-      testo: z.string(), // segue "Per "
-      foto: image(),
-      alt: z.string().min(10),
-      posizione: z.string().default("50% 50%"),
-      messaggi: z.array(z.string()).length(2),
     }),
 });
 
@@ -53,4 +44,4 @@ const regole = defineCollection({
   schema: z.object({ id: z.string(), icona: iconName, titolo: z.string(), testo: z.string() }),
 });
 
-export const collections = { occasioni, hero, faq, faqCorsi, regole };
+export const collections = { occasioni, faq, faqCorsi, regole };

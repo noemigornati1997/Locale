@@ -446,98 +446,90 @@ export const TORTOISE = {
 } as const;
 
 /* ------------------------------------------------------------------
-   HERO (docs/BRIEF.md, 6.1)
-   Il markup di partenza è già lo stato statico (prima occasione, tutte le stelle accese):
+   HERO
+   Il markup di partenza è già lo stato statico (prima foto, fumetti visibili):
    è quello che vede chi non ha JavaScript o ha chiesto di ridurre il movimento.
+   Con il movimento: i due fumetti entrano uno dopo l'altro (una volta sola) e le foto della sala
+   ruotano in dissolvenza ogni HERO.every secondi, insieme all'etichetta e ai puntini.
+   La rotazione si ferma col mouse sopra la foto, fuori schermo e con la scheda nascosta.
    ------------------------------------------------------------------ */
 const HERO = {
-  step: 3.8, // durata di ogni occasione
-  word: duration.base, // 0.6s, uscita verso l'alto ed entrata dal basso
-  photo: duration.slowest, // 1.2s di dissolvenza incrociata
-  zoom: 1.06,
+  every: 4.5, // secondi per ogni foto
+  fade: duration.slowest, // 1.2s di dissolvenza incrociata
+  zoom: 1.04,
+  label: duration.base,
+  dotOff: { scaleX: 0.5, opacity: 0.35 }, // puntino spento: metà larghezza e più chiaro
+  bubbleStart: 0.6,
   bubbleIn: 0.5,
   bubbleGap: 0.9,
-  bubbleStart: 0.5, // primo messaggio dopo l'entrata della parola
-  bubbleOut: 0.4, // i messaggi svaniscono prima del cambio
-  starOff: { opacity: 0.25, scale: 0.6 },
-  pulse: 0.8,
-  pause: 1.2,
-  reset: 0.8,
+  rise: 12,
 } as const;
 
 export function initHero(root: HTMLElement): void {
   const all = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
-  const words = all<HTMLElement>("[data-hero-word]");
   const photos = all<HTMLElement>("[data-hero-photo]");
-  const chats = all<HTMLElement>("[data-hero-chat]");
-  const stars = all<SVGElement>("[data-hero-star]");
-  const segments = all<SVGElement>("[data-hero-segment]");
-  const arc = root.querySelector<SVGElement>("[data-hero-arc]");
-  const floats = all<HTMLElement>("[data-hero-float]");
-  const n = words.length;
-  if (n < 2 || photos.length !== n || chats.length !== n || stars.length !== n) return;
+  const labels = all<HTMLElement>("[data-hero-label]");
+  const dots = all<HTMLElement>("[data-hero-dot]");
+  const bubbles = all<HTMLElement>("[data-hero-bubble]");
+  const frame = root.querySelector<HTMLElement>("[data-hero-frame]");
+  const n = photos.length;
 
   const mm = gsap.matchMedia();
   mm.add(MOTION_OK, () => {
-    const css = getComputedStyle(root);
-    const gold = css.getPropertyValue("--gold").trim();
-    const off = css.getPropertyValue("--night").trim();
-    const bubbles = (i: number) => [...chats[i]!.children];
+    // Fumetti: entrano in sequenza una volta sola
+    const intro = gsap.timeline({ delay: HERO.bubbleStart });
+    bubbles.forEach((b, i) =>
+      intro.fromTo(b, { autoAlpha: 0, y: HERO.rise }, { autoAlpha: 1, y: 0, duration: HERO.bubbleIn, ease: ease.out }, i * HERO.bubbleGap),
+    );
 
-    // Stato di partenza dell'animazione
-    gsap.set(stars, { transformOrigin: "50% 50%", fill: off, ...HERO.starOff });
-    gsap.set([...segments, arc], { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap.set(words.slice(1), { autoAlpha: 0, yPercent: 100 });
-    gsap.set(words[0]!, { autoAlpha: 1, yPercent: 0 });
-    gsap.set(photos, { zIndex: 0, autoAlpha: 0 });
-    gsap.set(photos[0]!, { zIndex: 1, autoAlpha: 1 });
-    gsap.set(chats, { autoAlpha: 0 });
-    gsap.set(chats.flatMap((_, i) => bubbles(i)), { autoAlpha: 0, y: 12 });
+    if (n < 2 || labels.length !== n || dots.length !== n || !frame) return () => intro.progress(1).kill();
 
-    const tl = gsap.timeline({ repeat: -1, paused: true });
-    const fromTo = (target: gsap.TweenTarget, from: gsap.TweenVars, to: gsap.TweenVars, at: number) =>
-      tl.fromTo(target, { ...from }, { ...to, immediateRender: false }, at);
+    gsap.set(photos, { autoAlpha: 0, zIndex: 0 });
+    gsap.set(photos[0]!, { autoAlpha: 1, zIndex: 1 });
+    gsap.set(labels.slice(1), { autoAlpha: 0, y: HERO.rise });
+    gsap.set(dots, { ...HERO.dotOff });
+    gsap.set(dots[0]!, { scaleX: 1, opacity: 1 });
 
-    // Passaggio da un'occasione all'altra: parola e foto
-    const change = (from: number, to: number, at: number) => {
-      fromTo(words[from]!, { autoAlpha: 1, yPercent: 0 }, { autoAlpha: 0, yPercent: -100, duration: HERO.word, ease: ease.out }, at);
-      fromTo(words[to]!, { autoAlpha: 0, yPercent: 100 }, { autoAlpha: 1, yPercent: 0, duration: HERO.word, ease: ease.out }, at);
-      tl.set(photos, { zIndex: 0 }, at).set(photos[from]!, { zIndex: 1 }, at).set(photos[to]!, { zIndex: 2 }, at);
-      fromTo(photos[to]!, { autoAlpha: 0, scale: HERO.zoom }, { autoAlpha: 1, scale: 1, duration: HERO.photo, ease: ease.inOut }, at);
-      tl.set(photos[from]!, { autoAlpha: 0 }, at + HERO.photo);
+    let current = 0;
+    const show = (to: number) => {
+      const from = current;
+      current = to;
+      gsap.set(photos, { zIndex: 0 });
+      gsap.set(photos[from]!, { zIndex: 1 });
+      gsap.set(photos[to]!, { zIndex: 2 });
+      gsap.fromTo(photos[to]!, { autoAlpha: 0, scale: HERO.zoom }, {
+        autoAlpha: 1, scale: 1, duration: HERO.fade, ease: ease.inOut,
+        onComplete: () => void gsap.set(photos[from]!, { autoAlpha: 0 }),
+      });
+      gsap.to(labels[from]!, { autoAlpha: 0, y: -HERO.rise, duration: HERO.label, ease: ease.out });
+      gsap.fromTo(labels[to]!, { autoAlpha: 0, y: HERO.rise }, { autoAlpha: 1, y: 0, duration: HERO.label, ease: ease.out });
+      gsap.to(dots[from]!, { ...HERO.dotOff, duration: HERO.label, ease: ease.out });
+      gsap.to(dots[to]!, { scaleX: 1, opacity: 1, duration: HERO.label, ease: ease.out });
     };
 
-    // Vita di un'occasione: stella, filo oro sulla cupola, due messaggi
-    const life = (i: number, at: number, length: number) => {
-      if (i > 0) fromTo(segments[i - 1]!, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: HERO.word, ease: ease.inOut }, at);
-      fromTo(stars[i]!, { fill: off, ...HERO.starOff }, { fill: gold, opacity: 1, scale: 1, duration: HERO.word, ease: ease.out }, at + (i > 0 ? HERO.word * 0.6 : 0));
-      if (arc) fromTo(arc, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: length, ease: "none" }, at);
-      tl.set(chats[i]!, { autoAlpha: 1 }, at);
-      bubbles(i).forEach((b, k) =>
-        fromTo(b, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: HERO.bubbleIn, ease: ease.out }, at + HERO.bubbleStart + k * HERO.bubbleGap),
-      );
-      tl.to(bubbles(i), { autoAlpha: 0, duration: HERO.bubbleOut, ease: ease.inOut }, at + length - HERO.bubbleOut - 0.1);
-      tl.set(chats[i]!, { autoAlpha: 0 }, at + length);
+    const timer = gsap.delayedCall(HERO.every, () => {
+      show((current + 1) % n);
+      timer.restart(true);
+    });
+
+    // In pausa se la foto è fuori schermo, la scheda è nascosta o il mouse è sopra la foto
+    let visible = false;
+    let hovered = false;
+    const update = () => void timer.paused(!visible || hovered);
+    const visibility = { pause: () => ((visible = false), update()), resume: () => ((visible = true), update()) };
+    const stop = playWhenVisible(frame, [visibility, intro]);
+    const enter = () => ((hovered = true), update());
+    const leave = () => ((hovered = false), update());
+    frame.addEventListener("pointerenter", enter);
+    frame.addEventListener("pointerleave", leave);
+
+    return () => {
+      stop();
+      timer.kill();
+      intro.kill();
+      frame.removeEventListener("pointerenter", enter);
+      frame.removeEventListener("pointerleave", leave);
     };
-
-    const pulseAt = n * HERO.step;
-    const resetAt = pulseAt + HERO.pulse + HERO.pause;
-    for (let i = 0; i < n; i++) {
-      const at = i * HERO.step;
-      if (i > 0) change(i - 1, i, at);
-      life(i, at, i === n - 1 ? resetAt - at : HERO.step);
-    }
-    // Alla quinta stella: pulsano tutte insieme, pausa, poi si spengono e il ciclo riparte
-    tl.to(stars, { scale: 1.3, duration: HERO.pulse / 2, ease: ease.inOut, yoyo: true, repeat: 1 }, pulseAt);
-    tl.to(stars, { fill: off, ...HERO.starOff, duration: HERO.reset, ease: ease.inOut }, resetAt);
-    tl.to(segments, { opacity: 0, duration: HERO.reset, ease: ease.inOut }, resetAt);
-    tl.set(segments, { strokeDashoffset: 1, opacity: 1 }, resetAt + HERO.reset);
-    change(n - 1, 0, resetAt);
-    tl.set({}, {}, resetAt + HERO.reset);
-
-    const floating = floats.map((el, i) => float(el, { cycle: i % 2 ? 7.5 : 6, delay: i * 1.3 }));
-    const stop = playWhenVisible(root, [tl, ...floating]);
-    return () => stop();
   });
 }
 
@@ -746,85 +738,70 @@ export async function initSteps(root: HTMLElement): Promise<void> {
 }
 
 /* ------------------------------------------------------------------
-   LA STORIA DEL NOME (docs/BRIEF.md, 6.3): StoryConstellation, il "momento wow".
-   Desktop alto abbastanza: sezione fissata per 1.5 schermi, guidata dallo scroll.
-   Mobile o schermi bassi: la stessa sequenza parte da sola, senza bloccare lo scroll.
-   Con "riduci movimento" resta la versione statica completa.
-   1. le stelle compaiono una alla volta  2. la linea oro disegna la W
-   3. si disegna la tartaruga: guscio, zampe, coda, testa; poi si riempie  4. il testo, frase per frase
+   LA STORIA DEL NOME
+   Rapida e senza bloccare lo scroll: parte da sola appena la sezione entra (75% dello schermo)
+   e si chiude in circa 1.5s, così nessuno resta ad aspettare che compaia il testo.
+   Le stelle si accendono, la linea disegna la W, la tartaruga entra camminando da sinistra,
+   il testo compare quasi subito, insieme al resto.
+   Con "riduci movimento" resta la versione statica completa (tartaruga ferma).
    ------------------------------------------------------------------ */
-const STORY = { pin: "+=150%", autoplay: 5.5, outlineFade: 0.6 } as const;
+const STORY = {
+  start: "top 75%",
+  starStagger: 0.08,
+  line: 0.6,
+  textAt: 0.15, // il testo parte quasi subito, non aspetta il disegno
+  textStagger: 0.12,
+  walkFrom: -96, // px: la tartaruga parte da qui e cammina fino al centro
+  walkSpeed: 70, // px al secondo: circa 1.4s di camminata
+} as const;
 
 export async function initStory(root: HTMLElement): Promise<void> {
   const q = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
   const stars = q<SVGElement>("[data-story-star]");
   const line = root.querySelector<SVGGeometryElement>("[data-story-line]");
-  const shell = q<SVGGeometryElement>("[data-story-outline='shell']");
-  const legs = q<SVGGeometryElement>("[data-story-outline='leg']");
-  const tail = q<SVGGeometryElement>("[data-story-outline='tail']");
-  const head = q<SVGGeometryElement>("[data-story-outline='head']");
-  const outlines = [...shell, ...legs, ...tail, ...head];
-  const fill = root.querySelector<HTMLElement>("[data-story-fill]");
   const texts = q<HTMLElement>("[data-story-text]");
-  if (!stars.length || !line || !fill || !outlines.length) return;
-  const ScrollTrigger = await loadScrollTrigger();
+  const host = root.querySelector<HTMLElement>("[data-story-tortoise]");
+  if (!stars.length || !line) return;
+  const [ScrollTrigger, { mountTortoises, getTortoise }] = await Promise.all([loadScrollTrigger(), import("./tortoise")]);
+  mountTortoises(root);
+  const tortoise = getTortoise(host);
 
-  const build = () => {
-    [line, ...outlines].forEach((s) => s.setAttribute("pathLength", "1"));
+  const mm = gsap.matchMedia();
+  mm.add(MOTION_OK, () => {
+    line.setAttribute("pathLength", "1");
     gsap.set(stars, { opacity: 0, scale: 0, transformOrigin: "50% 50%" });
-    gsap.set([line, ...outlines], { strokeDasharray: 1, strokeDashoffset: 1, opacity: 1 });
-    gsap.set(fill, { opacity: 0 });
+    gsap.set(line, { strokeDasharray: 1, strokeDashoffset: 1 });
     gsap.set(texts, { opacity: 0, y: distance.mobile });
+    if (host) gsap.set(host, { x: STORY.walkFrom, opacity: 0 });
 
-    const draw = { strokeDashoffset: 0, ease: ease.inOut };
-    return gsap
-      .timeline()
-      .to(stars, { opacity: 1, scale: 1, duration: 0.45, ease: ease.out, stagger: 0.35 })
-      .to(line, { ...draw, duration: 1.2 }, ">-0.1")
-      .to(shell, { ...draw, duration: 1 }, ">")
-      .to(legs, { ...draw, duration: 0.55, stagger: 0.15 }, ">-0.2")
-      .to(tail, { ...draw, duration: 0.4 }, ">-0.2")
-      .to(head, { ...draw, duration: 0.6 }, ">-0.1")
-      .to(fill, { opacity: 1, duration: 0.8, ease: ease.inOut }, ">")
-      .to(outlines, { opacity: 0, duration: STORY.outlineFade, ease: ease.inOut }, "<0.3")
-      .to(texts, { opacity: 1, y: 0, duration: 0.6, ease: ease.out, stagger: 0.5 }, ">-0.2")
-      .to({}, { duration: 0.4 });
-  };
+    const tl = gsap
+      .timeline({ paused: true })
+      .to(stars, { opacity: 1, scale: 1, duration: duration.fast, ease: ease.out, stagger: STORY.starStagger }, 0)
+      .to(line, { strokeDashoffset: 0, duration: STORY.line, ease: ease.inOut }, 0.2)
+      .to(texts, { opacity: 1, y: 0, duration: duration.base, ease: ease.out, stagger: STORY.textStagger }, STORY.textAt);
 
-  const mm = gsap.matchMedia();
-  // Fissata in pagina: solo da 1024px e con abbastanza altezza per vedere tutta la sezione
-  mm.add(`${MOTION_OK} and (min-width: 1024px) and (min-height: 720px)`, () => {
-    const tl = build();
-    ScrollTrigger.create({ trigger: root, start: "top top", end: STORY.pin, pin: true, scrub: 0.8, animation: tl, anticipatePin: 1 });
-  });
-  // Altrimenti (schermo stretto o basso) la sequenza parte da sola
-  mm.add(`${MOTION_OK} and (max-width: 1023.98px), ${MOTION_OK} and (max-height: 719.98px)`, () => {
-    const tl = build().pause();
-    tl.timeScale(tl.duration() / STORY.autoplay);
-    ScrollTrigger.create({ trigger: root, start: "top 65%", once: true, onEnter: () => void tl.play() });
-  });
-  scheduleRefresh(ScrollTrigger);
-}
+    const walkIn = () => {
+      if (!host) return;
+      gsap.to(host, { opacity: 1, duration: duration.fast, ease: ease.out });
+      if (tortoise) void tortoise.moveTo(0, 0, { speed: STORY.walkSpeed, arrive: "idle" });
+      else gsap.to(host, { x: 0, duration: duration.slow, ease: ease.out });
+    };
 
-/* ------------------------------------------------------------------
-   GALLERIA (docs/BRIEF.md, 6.4): HorizontalGallery
-   Da 1024px la fascia di foto scorre in orizzontale mentre si scorre in verticale (sezione fissata).
-   Sotto, e con "riduci movimento", resta il carosello nativo con aggancio.
-   ------------------------------------------------------------------ */
-export async function initGallery(region: HTMLElement): Promise<void> {
-  const track = region.querySelector<HTMLElement>("[data-gallery-track]");
-  if (!track) return;
-  const ScrollTrigger = await loadScrollTrigger();
-  const mm = gsap.matchMedia();
-  mm.add(MOTION_DESKTOP, () => {
-    gsap.set(track, { overflow: "visible", scrollSnapType: "none" });
-    const dist = () => Math.max(0, track.scrollWidth - track.clientWidth);
-    if (dist() < 40) return;
-    gsap.to(track, {
-      x: () => -dist(),
-      ease: "none",
-      scrollTrigger: { trigger: region, start: "center center", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
+    // Se la pagina si apre già oltre la sezione, ScrollTrigger la fa partire subito
+    const st = ScrollTrigger.create({
+      trigger: root,
+      start: STORY.start,
+      once: true,
+      onEnter: () => {
+        tl.play();
+        walkIn();
+      },
     });
+    return () => {
+      st.kill();
+      tl.progress(1).kill();
+      if (host) gsap.set(host, { clearProps: "opacity" });
+    };
   });
   scheduleRefresh(ScrollTrigger);
 }

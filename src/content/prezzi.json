@@ -1,5 +1,6 @@
 {
   "valuta": "EUR",
+  "prezzoDa": null,
   "fasce": [
     {
       "id": "pomeriggio",

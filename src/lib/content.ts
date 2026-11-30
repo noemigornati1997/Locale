@@ -6,18 +6,12 @@ import { getCollection } from "astro:content";
 import faqJson from "../content/faq.json";
 import regoleJson from "../content/regole.json";
 import faqCorsiJson from "../content/faq-corsi.json";
-import heroJson from "../content/hero.json";
 import { testo } from "./site";
 
 const ordineDi = (lista: { id: string }[]) => (id: string) => lista.findIndex((x) => x.id === id);
 
 export async function getOccasioni() {
   return (await getCollection("occasioni")).sort((a, b) => a.data.ordine - b.data.ordine);
-}
-
-export async function getHeroOccasioni() {
-  const pos = ordineDi(heroJson);
-  return (await getCollection("hero")).sort((a, b) => pos(a.id) - pos(b.id)).map((h) => h.data);
 }
 
 export async function getFaq() {

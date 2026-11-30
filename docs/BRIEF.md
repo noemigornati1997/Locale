@@ -8,7 +8,7 @@ Rifare da zero il sito di Spazio Cassiopea con il nuovo brand, uno stile moderno
 
 **Il locale.** Sala da affittare a ore nel centro di Ossona (MI), per 25-30 persone. Il cibo lo portano gli ospiti, non si cucina: ci sono fornetto per scaldare, frigorifero, angolo bimbi e bagno interno. Non c'è la TV e non ci sarà: il sito non la cita e non la fa intuire in nessun modo (testi, illustrazioni, disposizioni della sala). Le pulizie finali sono comprese. Le fasce sono pomeriggio, sera o giornata intera.
 
-**A chi parla.** Il pubblico principale sono genitori 28-45 anni della zona che organizzano compleanni dei figli. Seguono gruppi di amici (serate, partite), famiglie (ricorrenze con i nonni), allenatori e rappresentanti di classe (pizzate di squadra). Un pubblico secondario, nei giorni feriali, sono professionisti che cercano uno spazio per corsi e riunioni.
+**A chi parla.** Il pubblico principale sono genitori 28-45 anni della zona che organizzano compleanni dei figli. Seguono gruppi di amici (serate), allenatori e rappresentanti di classe (cene di classe e di squadra). Un pubblico secondario, nei giorni feriali, sono professionisti che cercano uno spazio per corsi e riunioni.
 
 **Cosa tenere della bozza.** Restano i testi (chiari e caldi, vanno solo accorciati), la struttura per occasioni, il form che compone il messaggio WhatsApp, la mappa caricata solo al clic e il bottone WhatsApp fisso.
 
@@ -156,7 +156,7 @@ Il sito ha una homepage lunga a sezioni, una pagina per corsi e riunioni e una p
 **Ordine delle sezioni in homepage**
 
 1. Hero: "Un posto dove ritrovarsi", con occasione che cambia a rotazione
-2. Occasioni: card per compleanno, amici, partita, famiglia, squadre, corsi
+2. Occasioni: card per compleanno dei bimbi, serata tra amici, cene di classe e squadra, spazio corsi
 3. La storia del nome: Cassiopea, la tartaruga che non ha fretta (nuova)
 4. Lo spazio: cosa trovate, con galleria
 5. Come funziona: cinque passi lungo la costellazione
@@ -180,7 +180,7 @@ Ogni sezione è descritta con contenuto, layout e animazione. I testi tra virgol
 
 ### 6.1 Hero
 
-**Contenuto.** Occhiello "Ossona centro · sala per 25-30 persone", con spazio sufficiente sotto l'header. Titolo fisso: "Uno spazio tutto vostro, / *per tutto il tempo che serve.*" (seconda riga in corsivo Fraunces). Sotto, una riga a rotazione in Jost: "Per " + \[occasione\], con cinque occasioni: il compleanno di Leo, la finale con gli amici, la pizzata di squadra, il pranzo con i nonni, il corso del martedì. Le occasioni, con foto e messaggi, stanno in `src/content/hero.json`. Sottotitolo: "Il salotto grande che a casa non hai. Voi portate il cibo e gli invitati, a pulire pensiamo noi." Due bottoni: "Chiedi disponibilità" (primario, va ai contatti) e "Scopri lo spazio" (secondario).
+**Contenuto.** Occhiello "Ossona centro · sala per 25-30 persone", con spazio sufficiente sotto l'header. Titolo fisso: "Uno spazio tutto vostro, / *per tutto il tempo che serve.*" (seconda riga in corsivo Fraunces). Sotto, una riga a rotazione in Jost: "Per " + \[occasione\], con cinque occasioni: il compleanno di Leo, la serata tra amici, la cena di squadra, la festa di fine anno, il corso del martedì. Niente partite (non c'è la TV), niente pranzi cucinati (nel locale non si cucina) e niente ricorrenze di famiglia. Le occasioni, con foto e messaggi, stanno in `src/content/hero.json`. Sottotitolo: "Il salotto grande che a casa non hai. Voi portate il cibo e gli invitati, a pulire pensiamo noi." Due bottoni: "Chiedi disponibilità" (primario, va ai contatti) e "Scopri lo spazio" (secondario).
 
 **Layout.** Desktop: testo a sinistra, a destra una foto grande in maschera a cupola con due foto più piccole sovrapposte e sfalsate e le nuvolette chat sopra la foto. Mobile: testo sopra, foto a cupola sotto a tutta larghezza. Sotto i bottoni una fila di chip delle occasioni (vedi 6.2), che sono anche scorciatoie.
 
@@ -199,9 +199,9 @@ Ogni sezione è descritta con contenuto, layout e animazione. I testi tra virgol
 
 ### 6.2 Occasioni
 
-**Contenuto.** Titolo "Uno spazio, *tante occasioni*". Sei occasioni, ognuna con foto, titolo, frase, tre punti di cosa trovate e un bottone con messaggio WhatsApp precompilato specifico. I testi sono quelli della bozza, ridotti.
+**Contenuto.** Titolo "Uno spazio, *tante occasioni*". Quattro occasioni, ognuna con foto, titolo, frase, tre punti di cosa trovate e un bottone con messaggio WhatsApp precompilato specifico. I testi sono quelli della bozza, ridotti.
 
-**Layout.** Desktop: a sinistra la lista delle sei occasioni (grandi, in Fraunces), a destra la card dell'occasione attiva con foto a cupola, testo e bottone. Al passaggio del mouse sulla lista l'occasione si attiva, senza bisogno di cliccare. Mobile: carosello orizzontale di card a scorrimento con aggancio (scroll-snap) e indicatore a stelline.
+**Layout.** Desktop: a sinistra la lista delle quattro occasioni (grandi, in Fraunces), a destra la card dell'occasione attiva con foto a cupola, testo e bottone. Al passaggio del mouse sulla lista l'occasione si attiva, senza bisogno di cliccare. Mobile: carosello orizzontale di card a scorrimento con aggancio (scroll-snap) e indicatore a stelline.
 
 **Animazione.**
 
@@ -228,14 +228,14 @@ Su mobile la stessa sequenza parte da sola quando la sezione entra nello schermo
 
 **Contenuto.** Titolo "Semplice, caldo, *pronto per voi*". Sei dotazioni con icona a linea su misura: tavoli e sedie (fino a 25-30 persone), angolo bimbi, pulizie comprese, fornetto per scaldare, frigorifero, bagno interno. Una nota in evidenza: "Il cibo lo portate voi: qui non si cucina, ma c'è tutto per scaldare e tenere al fresco." Poi la galleria.
 
-**Layout.** Le dotazioni in griglia 3x2 (desktop) o 2x3 (mobile) di card avorio chiaro con bordo sottile. Galleria sotto: una fascia orizzontale di foto con forme diverse (cupola, arrotondata, verticale) che scorre in orizzontale mentre si scorre in verticale (su desktop); su mobile un carosello a scorrimento. Clic su una foto: si apre a tutto schermo con frecce e chiusura (lightbox accessibile da tastiera).
+**Layout.** Le dotazioni in griglia 3x2 (desktop) o 2x3 (mobile) di card avorio chiaro con bordo sottile. Galleria sotto: una fascia orizzontale di foto con forme diverse (cupola, arrotondata, verticale) come carosello a scorrimento con aggancio, su tutti gli schermi. Non deve mai bloccare lo scorrimento verticale della pagina. Clic su una foto: si apre a tutto schermo con frecce e chiusura (lightbox accessibile da tastiera).
 
 **Animazione.**
 
 - Le card entrano a cascata salendo di 24px.
 - Le icone si disegnano al primo ingresso (tratto da 0 a 100%, 0.8s).
 - Al passaggio del mouse la card si alza di 4px e la stellina nell'angolo si accende.
-- Galleria: scorrimento orizzontale legato allo scroll verticale con ScrollTrigger (sezione fissata), solo da 1024px in su.
+- Galleria: nessuna sezione fissata né scorrimento legato allo scroll verticale (tolto perché bloccava la pagina).
 - Etichetta piccola finché non ci sono le foto vere: "Foto indicative: le immagini del locale arrivano a fine lavori".
 
 ### 6.5 Come funziona
@@ -345,7 +345,7 @@ Finché i prezzi sono `null`, il calcolatore e le card prezzo non si mostrano e 
 
 **Cosa fa.** Come nella bozza: l'utente compila pochi campi e il sito scrive il messaggio WhatsApp al posto suo.
 
-**Campi.** Occasione (chip a scelta singola, con le sei occasioni più "Altro"), data (calendario), fascia, numero di persone, nome. Tutti obbligatori tranne il nome.
+**Campi.** Occasione (chip a scelta singola, con le quattro occasioni più "Altro"), data (calendario), fascia, numero di persone, nome. Tutti obbligatori tranne il nome.
 
 **Anteprima.** Una "nuvoletta" in stile chat mostra il messaggio che si sta componendo, aggiornato a ogni campo. Esempio: "Ciao! Sono Giulia, vorrei organizzare un compleanno dei bimbi sabato 14 marzo, di pomeriggio, per circa 25 persone. È libero? Mi dite il prezzo?"
 
@@ -398,7 +398,7 @@ Gli stessi valori vanno anche in CSS come variabili, per le transizioni semplici
 - `HeroConstellation` (hero, 6.1): ciclo delle occasioni sincronizzato con stelle, foto, nuvolette e filo sulla cupola; si mette in pausa quando l'hero non è a schermo o la scheda del browser è nascosta.
 - `StoryConstellation` (6.3): timeline GSAP con ScrollTrigger in pin e scrub; su mobile e con riduzione movimento diventa una sequenza unica a tempo.
 - `StepsConstellation` (6.5): linea disegnata in scrub, con le stelle che si accendono a soglie.
-- `HorizontalGallery` (6.4): scorrimento orizzontale in pin da 1024px in su; sotto, carosello con scroll-snap nativo.
+- Galleria (6.4): carosello con scroll-snap nativo, senza pin.
 - `WalkingTortoise` (footer): loop SVG con zampe che alternano la posizione e corpo che oscilla di 1px; in pausa fuori schermo.
 
 ### Regole di implementazione

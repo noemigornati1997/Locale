@@ -25,11 +25,19 @@ const Settings = z.object({
   capienzaCorsi: z.union([z.string(), z.number()]),
   ragioneSociale: z.string(),
   partitaIva: z.string(),
+  /** Riga di fiducia dell'hero: voto (es. 4.9) e numero di recensioni Google. null = non si mostra */
+  google: z.object({
+    voto: z.number().min(1).max(5).nullable(),
+    recensioni: z.number().int().positive().nullable(),
+    link: z.string(),
+  }),
 });
 
 const Prezzo = z.number().positive().nullable();
 const Prezzi = z.object({
   valuta: z.literal("EUR"),
+  /** "da € X" nella riga di fiducia dell'hero. null = non si mostra */
+  prezzoDa: Prezzo,
   fasce: z.array(
     z.object({ id: z.string(), nome: z.string(), orario: z.string(), feriale: Prezzo, weekend: Prezzo }),
   ),

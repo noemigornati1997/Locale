@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+# script locale per il push (contiene il percorso di Git portatile su questo PC)
+pubblica-su-github.cmd

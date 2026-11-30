@@ -2,6 +2,9 @@
 /**
  * 2. Occasioni. Desktop: lista a sinistra, card dell'occasione attiva a destra (si attiva al passaggio del mouse).
  * Mobile e senza JavaScript: carosello orizzontale di card con aggancio.
+ * Ogni occasione ha l'àncora #occasioni-<id> (anche dalle pillole dell'hero e da link esterni):
+ * all'arrivo la sezione scorre in vista con quell'occasione aperta; quando si cambia occasione
+ * l'hash si aggiorna senza ricaricare e senza salti.
  */
 import { render } from "astro:content";
 import Dome from "../brand/Dome.astro";
@@ -28,10 +31,10 @@ const occasioni = await Promise.all(
         {occasioni.map((o, i) => (
           <li role="presentation">
             <a
-              href={`#occasione-${o.id}`}
+              href={`#occasioni-${o.id}`}
               role="tab"
               id={`tab-${o.id}`}
-              aria-controls={`occasione-${o.id}`}
+              aria-controls={`occasioni-${o.id}`}
               aria-selected={i === 0 ? "true" : "false"}
               data-occasione={o.id}
               class="group flex items-center gap-4 border-b border-line py-4 font-display text-[clamp(1.6rem,1rem+1.4vw,2.4rem)] leading-tight text-night/70 no-underline transition-colors duration-[var(--dur-fast)] hover:text-night aria-selected:text-night"
@@ -48,7 +51,7 @@ const occasioni = await Promise.all(
       <div data-reveal class="occasioni-card -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:-mx-12 md:px-12 lg:col-span-7 lg:mx-0 lg:block lg:overflow-visible lg:px-0 lg:pb-0">
         {occasioni.map((o, i) => (
           <article
-            id={`occasione-${o.id}`}
+            id={`occasioni-${o.id}`}
             role="tabpanel"
             aria-labelledby={`tab-${o.id}`}
             data-panel={o.id}
@@ -80,67 +83,142 @@ const occasioni = await Promise.all(
   </div>
 </section>
 
-<script>
-  // Desktop: l'occasione si attiva al passaggio del mouse, al focus o al clic (anche dalle chip dell'hero).
-  // Il cambio animato (foto a maschera, testo, stella che scorre) è in src/lib/motion.ts.
-  import { panelSwitcher, slideStar, scrollToTarget } from "../../lib/motion";
+<style>
+  /* Senza JavaScript, su desktop: l'àncora #occasioni-<id> mostra quella card al posto della prima */
+  @media (min-width: 1024px) {
+    :global(:root:not(.js-motion)) .occasioni-card:has(.occasione:target) .occasione:not(:target) {
+      display: none;
+    }
+    :global(:root:not(.js-motion)) .occasione:target {
+      display: block;
+    }
+  }
+</style>
 
+<script>
+  // Desktop: l'occasione si attiva al passaggio del mouse, al focus o al clic.
+  // Il cambio animato (foto a maschera, testo, stella che scorre) è in src/lib/motion.ts.
+  import { panelSwitcher, slideStar, scrollToTarget, prefersReducedMotion } from "../../lib/motion";
+
+  const PREFIX = "occasioni-";
   const root = document.querySelector<HTMLElement>("[data-occasioni]");
-  if (root) {
+  const section = document.getElementById("occasioni");
+  if (root && section) {
     const tabs = [...root.querySelectorAll<HTMLAnchorElement>("[role=tab]")];
     const panels = [...root.querySelectorAll<HTMLElement>("[data-panel]")];
+    const track = root.querySelector<HTMLElement>(".occasioni-card");
     const desktop = window.matchMedia("(min-width: 1024px)");
     const show = panelSwitcher(panels);
 
+    /** id dell'occasione da un hash "#occasioni-<id>", se esiste */
+    const idDa = (hash: string) => {
+      const id = decodeURIComponent(hash.replace(/^#/, ""));
+      if (!id.startsWith(PREFIX)) return null;
+      const occ = id.slice(PREFIX.length);
+      return panels.some((p) => p.dataset.panel === occ) ? occ : null;
+    };
+
     // Una sola stella che scorre al posto delle stelline fisse accanto a ogni voce
     const star = root.querySelector<HTMLElement>("[data-occasioni-star]");
+    const current = () => tabs.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs[0]!;
     if (star) {
       star.classList.remove("hidden");
       root.querySelectorAll<SVGElement>(".tab-star").forEach((s) => (s.style.opacity = "0"));
-      const current = () => tabs.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs[0]!;
       requestAnimationFrame(() => slideStar(star, current(), true));
       window.addEventListener("resize", () => slideStar(star, current(), true));
     }
 
-    const attiva = (id: string) => {
+    /** Attiva l'occasione e aggiorna l'hash senza ricaricare né scorrere (replaceState) */
+    const attiva = (id: string, { hash = true } = {}) => {
       const tab = tabs.find((t) => t.dataset.occasione === id);
       const panel = panels.find((p) => p.dataset.panel === id);
       if (!tab || !panel) return;
-      tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
-      if (star) slideStar(star, tab);
-      show(panel);
+      if (tab !== current() || panel.classList.contains("lg:hidden")) {
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+        if (star) slideStar(star, tab);
+        show(panel);
+      }
+      const h = `#${PREFIX}${id}`;
+      if (hash && location.hash !== h) history.replaceState(history.state, "", h);
     };
+
+    /** Porta in vista la sezione; su mobile fa scorrere il carosello fino alla card */
+    const vai = (id: string, { instant = false } = {}) => {
+      const behavior: ScrollBehavior = instant || prefersReducedMotion() ? "auto" : "smooth";
+      if (instant) section.scrollIntoView({ block: "start" });
+      else scrollToTarget(section);
+      const panel = panels.find((p) => p.dataset.panel === id);
+      if (desktop.matches || !track || !panel) return;
+      const t = track.getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      track.scrollTo({ left: track.scrollLeft + (p.left - t.left) - (t.width - p.width) / 2, behavior });
+    };
+
+    /** Focus sull'occasione scelta, per chi usa la tastiera (senza far scorrere la pagina) */
+    const focus = (id: string) => {
+      const el = desktop.matches ? tabs.find((t) => t.dataset.occasione === id) : panels.find((p) => p.dataset.panel === id);
+      if (!el) return;
+      if (!desktop.matches) el.setAttribute("tabindex", "-1");
+      el.focus({ preventScroll: true });
+    };
+
+    // Mentre la pagina scorre (rotella, o dopo il clic su una pillola) la lista passa sotto il mouse fermo:
+    // quel passaggio non deve cambiare occasione
+    let ultimoScroll = 0;
+    window.addEventListener("scroll", () => (ultimoScroll = performance.now()), { passive: true });
+    const staScorrendo = () => performance.now() - ultimoScroll < 200;
+
     tabs.forEach((t) => {
       const id = t.dataset.occasione!;
-      t.addEventListener("mouseenter", () => attiva(id));
+      t.addEventListener("mouseenter", () => !staScorrendo() && attiva(id));
       t.addEventListener("focus", () => attiva(id));
       t.addEventListener("click", (e) => {
-        if (desktop.matches) e.preventDefault();
+        e.preventDefault();
         attiva(id);
       });
     });
-    // Chip dell'hero: attivano l'occasione scelta
-    document.querySelectorAll<HTMLAnchorElement>("a.chip[data-occasione]").forEach((c) =>
-      c.addEventListener("click", (e) => {
-        attiva(c.dataset.occasione!);
-        if (desktop.matches) {
-          // su desktop si scorre all'inizio della sezione, non alla singola card; il focus va alla voce scelta
-          e.preventDefault();
-          const sezione = document.getElementById("occasioni");
-          if (sezione) scrollToTarget(sezione);
-          tabs.find((t) => t.dataset.occasione === c.dataset.occasione)?.focus({ preventScroll: true });
-        }
-      }),
-    );
-    // Indicatore a stelline sul carosello mobile
-    const track = root.querySelector<HTMLElement>(".occasioni-card");
+
+    // Qualsiasi link a #occasioni-<id> fuori dalla lista (pillole dell'hero, altri punti della pagina)
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href^='#']");
+      if (!a || tabs.includes(a)) return;
+      const id = idDa(a.hash);
+      if (!id) return;
+      e.preventDefault();
+      history.pushState(history.state, "", `#${PREFIX}${id}`);
+      attiva(id, { hash: false });
+      vai(id);
+      focus(id);
+    }, true); // in cattura: prima dello scroll generico delle àncore (motion.ts)
+
+    // Arrivo da un link esterno con l'àncora, o avanti/indietro del browser
+    const daHash = (instant: boolean) => {
+      const id = idDa(location.hash);
+      if (!id) return;
+      attiva(id, { hash: false });
+      vai(id, { instant });
+    };
+    window.addEventListener("hashchange", () => daHash(false));
+    if (idDa(location.hash)) {
+      daHash(true);
+      // dopo il caricamento di font e immagini la posizione può cambiare di poco: si riallinea una volta
+      if (document.readyState !== "complete") window.addEventListener("load", () => daHash(true), { once: true });
+    }
+
+    // Carosello mobile: indicatore a stelline e hash dell'occasione in vista
     const dots = [...root.parentElement!.querySelectorAll<SVGElement>("ol .star")];
+    let settle = 0;
     track?.addEventListener("scroll", () => {
-      const i = Math.round(track.scrollLeft / (panels[0]!.offsetWidth + 16));
+      if (desktop.matches) return;
+      const i = Math.min(panels.length - 1, Math.max(0, Math.round(track.scrollLeft / (panels[0]!.offsetWidth + 16))));
       dots.forEach((d, j) => {
         d.classList.toggle("text-gold", j === i);
         d.classList.toggle("text-line", j !== i);
       });
+      clearTimeout(settle);
+      settle = window.setTimeout(() => attiva(panels[i]!.dataset.panel!), 150);
     }, { passive: true });
   }
 </script>
+

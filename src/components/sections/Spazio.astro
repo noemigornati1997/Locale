@@ -1,5 +1,5 @@
 ---
-/** 4. Lo spazio: sei dotazioni, la nota sul cibo e la galleria (lightbox e scorrimento legato allo scroll: fasi 3 e 4). */
+/** 4. Lo spazio: sei dotazioni, la nota sul cibo e la galleria (carosello orizzontale, non blocca lo scroll della pagina). */
 import Dome from "../brand/Dome.astro";
 import Card from "../ui/Card.astro";
 import Icon from "../ui/Icon.astro";
@@ -14,7 +14,7 @@ import angolo from "../../assets/foto/bimbi-angolo-01.jpg";
 import torta from "../../assets/foto/compleanno-torta-02.jpg";
 
 const dotazioni: { icona: IconName; titolo: string; testo: string }[] = [
-  { icona: "table", titolo: "Tavoli e sedie", testo: `Fino a ${capienza} persone sedute, nonni compresi.` },
+  { icona: "table", titolo: "Tavoli e sedie", testo: `Fino a ${capienza} persone sedute, grandi e piccoli.` },
   { icona: "kids", titolo: "Angolo bimbi", testo: "Tappeti, giochi e libri, sempre a vista." },
   { icona: "sparkle", titolo: "Pulizie comprese", testo: "A fine festa riordiniamo noi." },
   { icona: "oven", titolo: "Fornetto per scaldare", testo: "Per tenere calde pizze e teglie." },
@@ -55,10 +55,10 @@ const galleria = [
     </div>
   </div>
 
-  <!-- Galleria: fascia orizzontale con forme diverse. Da 1024px scorre in orizzontale mentre si scorre la pagina
-       (initGallery in src/lib/motion.ts); sotto, carosello nativo con aggancio. -->
-  <div class="mt-20 lg:mt-28" aria-label="Galleria fotografica" role="region" data-gallery>
-    <ul class="galleria flex snap-x snap-mandatory items-end gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] md:gap-6 md:px-12 xl:px-20" role="list" data-gallery-track>
+  <!-- Galleria: fascia orizzontale con forme diverse, carosello nativo con aggancio.
+       Non blocca lo scorrimento della pagina: si scorre in orizzontale solo se lo si vuole. -->
+  <div class="mt-20 lg:mt-28" aria-label="Galleria fotografica" role="region">
+    <ul class="galleria flex snap-x snap-mandatory items-end gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] md:gap-6 md:px-12 xl:px-20" role="list" tabindex="0">
       {galleria.map((g) => (
         <li class:list={["shrink-0 snap-start", g.ratio === "4/3" ? "w-[78vw] max-w-[520px]" : "w-[62vw] max-w-[360px]"]}>
           <Dome src={g.src} alt={g.alt} shape={g.forma} ratio={g.ratio} widths={[360, 560, 800]} sizes="(min-width: 768px) 420px, 75vw" />
@@ -68,10 +68,3 @@ const galleria = [
     <p class="wrap mt-4 text-small text-sage-ink">Foto indicative: le immagini del locale arrivano a fine lavori.</p>
   </div>
 </section>
-
-<script>
-  import { initGallery } from "../../lib/motion";
-
-  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
-  if (gallery) void initGallery(gallery);
-</script>

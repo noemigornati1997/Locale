@@ -135,13 +135,13 @@ const waProva = waUrl("Vorrei sapere se lo spazio è libero per una data. Mi dit
       <div class="space-y-4">
         <p class="eyebrow">Chip link (hero)</p>
         <ul class="flex flex-wrap gap-3">
-          {occasioni.map((o) => <li><Chip href={`#occ-${o.id}`}>{o.data.chip}</Chip></li>)}
+          {occasioni.map((o) => <li><Chip href={`#occ-${o.id}`}>{o.data.nome}</Chip></li>)}
         </ul>
       </div>
       <fieldset class="space-y-4">
         <legend class="eyebrow mb-4">Chip a scelta singola (form)</legend>
         <div class="flex flex-wrap gap-3">
-          {occasioni.map((o, i) => <Chip name="occasione-prova" value={o.id} checked={i === 0}>{o.data.chip}</Chip>)}
+          {occasioni.map((o, i) => <Chip name="occasione-prova" value={o.id} checked={i === 0}>{o.data.nome}</Chip>)}
           <Chip name="occasione-prova" value="altro">Altro</Chip>
         </div>
       </fieldset>
@@ -157,7 +157,7 @@ const waProva = waUrl("Vorrei sapere se lo spazio è libero per una data. Mi dit
         <Card>
           <Icon name="table" size={32} class="mb-5 text-sage" />
           <h3 class="mb-2">Tavoli e sedie</h3>
-          <p>Fino a {capienza} persone sedute, nonni compresi.</p>
+          <p>Fino a {capienza} persone sedute, grandi e piccoli.</p>
         </Card>
         <Card shape="dome" class="text-center">
           <p class="eyebrow mb-3">Pomeriggio</p>

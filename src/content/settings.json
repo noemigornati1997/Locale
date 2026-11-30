@@ -16,5 +16,6 @@
   "capienza": { "min": 25, "max": 30 },
   "capienzaCorsi": "[CAPIENZA CORSI]",
   "ragioneSociale": "[RAGIONE SOCIALE]",
-  "partitaIva": "[PARTITA IVA]"
+  "partitaIva": "[PARTITA IVA]",
+  "google": { "voto": null, "recensioni": null, "link": "" }
 }

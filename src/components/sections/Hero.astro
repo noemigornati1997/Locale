@@ -1,120 +1,152 @@
 ---
 /**
- * 1. Hero (docs/BRIEF.md, 6.1).
- * Titolo fisso e, sotto, "Per" + un'occasione a rotazione (src/content/hero.json):
- * a ogni occasione si accende una stella della W, cambia la foto nella cupola,
- * compaiono due messaggi in chat e un filo oro corre lungo l'arco come un timer.
- * Il markup è già lo stato statico (prima occasione, tutte le stelle accese): così lo vede
- * chi non ha JavaScript o ha chiesto di ridurre il movimento. Il movimento è in src/lib/motion.ts.
+ * 1. Hero: spiega in generale cos'è lo spazio. La personalizzazione per occasione resta nella sezione Occasioni.
+ * Sinistra: riga info, titolo, sottotitolo, bottoni, pillole-scorciatoia verso #occasioni-<id>, riga di fiducia.
+ * Destra: un solo arco con la stessa sala allestita per ogni occasione (foto da src/content/occasioni),
+ * etichetta e puntini che cambiano con la foto, due fumetti chat fissi.
+ * Il markup è già lo stato statico (prima foto): così lo vede chi non ha JavaScript o ha chiesto
+ * di ridurre il movimento. La rotazione e i fumetti sono in src/lib/motion.ts (initHero).
  */
 import { Picture } from "astro:assets";
-import Dome from "../brand/Dome.astro";
 import Star from "../brand/Star.astro";
 import HeroConstellation from "../brand/HeroConstellation.astro";
 import Button from "../ui/Button.astro";
 import Chip from "../ui/Chip.astro";
-import { SETTINGS, capienza } from "../../lib/site";
-import { getOccasioni, getHeroOccasioni } from "../../lib/content";
-import fotoPiccola1 from "../../assets/foto/pizzette-01.jpg";
-import fotoPiccola2 from "../../assets/foto/bimbi-angolo-01.jpg";
+import Icon from "../ui/Icon.astro";
+import { SETTINGS, PREZZI, euro } from "../../lib/site";
+import { getOccasioni } from "../../lib/content";
 
 const occasioni = await getOccasioni();
-const rotazione = await getHeroOccasioni();
-const elenco = rotazione.map((o) => o.testo);
-const perTutte = `Per ${elenco.slice(0, -1).join(", ")} e ${elenco.at(-1)}.`;
 
-const ombra = "shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--night)_45%,transparent)]";
-const nuvoletta =
-  "relative w-fit max-w-[15.5rem] rounded-[18px] bg-ivory-soft px-4 py-2.5 text-[0.9375rem] leading-snug text-text shadow-[0_12px_28px_-14px_color-mix(in_oklab,var(--night-deep)_55%,transparent),0_1px_2px_color-mix(in_oklab,var(--night-deep)_12%,transparent)] after:absolute after:bottom-0 after:size-3 after:bg-inherit after:content-['']";
+// Riga di fiducia: ogni pezzo compare solo se il dato c'è (settings.json e prezzi.json)
+const prezzoDa = PREZZI.prezzoDa;
+const { voto, recensioni, link: linkGoogle } = SETTINGS.google;
+const mostraRecensioni = voto !== null && recensioni !== null;
+const votoTesto = voto?.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+const info = [
+  { icona: "pin", testo: `${SETTINGS.comune} centro` },
+  { icona: "people", testo: `Fino a ${SETTINGS.capienza.max} persone` },
+  { icona: "sparkle", testo: "Pulizie incluse" },
+] as const;
+
+const fumetto =
+  "absolute z-10 w-max max-w-[15rem] rounded-[18px] px-4 py-2.5 shadow-[0_12px_28px_-14px_color-mix(in_oklab,var(--night-deep)_55%,transparent),0_1px_2px_color-mix(in_oklab,var(--night-deep)_12%,transparent)]";
 ---
 
-<section id="top" class="relative overflow-hidden pt-14 pb-20 md:pt-20 lg:pt-24 lg:pb-28" aria-labelledby="hero-titolo" data-hero>
-  <Star size={14} class="absolute top-[12%] left-[46%] text-gold opacity-70" twinkle />
-  <Star size={10} class="absolute top-[64%] left-[4%] text-gold opacity-60" twinkle />
-  <Star size={18} class="absolute top-[8%] right-[6%] hidden text-gold opacity-60 lg:block" twinkle />
+<section id="top" class="relative overflow-hidden pt-8 pb-16 md:pt-14 lg:pt-16 lg:pb-24" aria-labelledby="hero-titolo" data-hero>
+  <Star size={14} class="absolute top-[10%] left-[46%] hidden text-gold opacity-70 lg:block" twinkle />
+  <Star size={18} class="absolute top-[6%] right-[6%] hidden text-gold opacity-60 lg:block" twinkle />
 
-  <div class="wrap grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
-    <div class="space-y-7 lg:col-span-7">
-      <p class="eyebrow">{SETTINGS.comune} centro · <span class="whitespace-nowrap">sala per {capienza} persone</span></p>
-      <h1 id="hero-titolo" class="text-[clamp(2.5rem,1.55rem+3.9vw,4.4rem)] leading-[1.05]">
-        Uno spazio tutto vostro,
-        <em class="block">per tutto il tempo che serve.</em>
+  <div class="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+    <!-- Testo. Su mobile la riga di fiducia sta prima delle pillole, su desktop dopo -->
+    <div class="flex min-w-0 flex-col lg:col-span-6">
+      <ul class="label-caps order-1 flex flex-wrap gap-x-4 gap-y-2 !text-[0.875rem] !tracking-[0.12em] text-sage-ink" aria-label="In breve">
+        {info.map((i) => (
+          <li class="flex items-center gap-2"><Icon name={i.icona} size={18} />{i.testo}</li>
+        ))}
+      </ul>
+
+      <h1 id="hero-titolo" class="order-2 mt-5 text-[clamp(2.875rem,1.95rem+3.4vw,4.75rem)] leading-[1.04] lg:mt-7">
+        Il salotto grande
+        <em class="block">che a casa non hai.</em>
       </h1>
 
-      <!-- Riga a rotazione: i lettori di schermo leggono la frase con tutte le occasioni -->
-      <div class="flex items-center gap-4">
-        <HeroConstellation class="w-20 shrink-0 sm:w-24" />
-        <p class="font-body text-[clamp(1.15rem,1.02rem+0.55vw,1.4rem)] font-medium text-night" aria-hidden="true" aria-live="off">
-          Per{" "}<span class="-my-[0.2em] inline-grid overflow-y-clip py-[0.2em] align-bottom">
-            {rotazione.map((o, i) => (
-              <span class:list={["col-start-1 row-start-1 whitespace-nowrap", i > 0 && "invisible"]} data-hero-word>{o.testo}</span>
-            ))}
-          </span>
-        </p>
-        <p class="sr-only">{perTutte}</p>
+      <p class="order-3 mt-5 max-w-[34rem] text-[1.125rem] leading-[1.55] md:text-[1.25rem] lg:mt-7">
+        Una sala tutta per voi nel centro di {SETTINGS.comune}, per compleanni, cene tra amici, feste di squadra e corsi. Voi portate cibo e invitati, a pulire pensiamo noi.
+      </p>
+
+      <div class="order-4 mt-7" data-hero-cta>
+        <div class="flex flex-wrap gap-3">
+          <Button href="#contatti" icon="whatsapp" arrow={false} class="w-full sm:w-auto">Chiedi disponibilità</Button>
+          <Button href="#spazio" variant="secondary" arrow={false} class="!hidden sm:!inline-flex">Guarda lo spazio</Button>
+        </div>
+        <p class="mt-3 text-small text-sage-ink">Rispondiamo su WhatsApp in giornata</p>
       </div>
 
-      <p class="max-w-[34rem] text-[1.12em]">{SETTINGS.frase}. Voi portate il cibo e gli invitati, a pulire pensiamo noi.</p>
-      <div class="flex flex-wrap gap-3">
-        <Button href="#contatti" icon="whatsapp">Chiedi disponibilità</Button>
-        <Button href="#spazio" variant="secondary">Scopri lo spazio</Button>
-      </div>
-      <div class="space-y-3 pt-2">
-        <p class="text-small text-sage-ink" id="hero-chip">Cosa volete organizzare?</p>
-        <ul class="flex flex-wrap gap-2" aria-labelledby="hero-chip">
+      <div class="order-6 mt-8 lg:order-5 lg:mt-9">
+        <p class="text-small font-medium text-sage-ink" id="hero-pillole">Cosa volete organizzare?</p>
+        <ul class="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] md:-mx-12 md:px-12 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" aria-labelledby="hero-pillole">
           {occasioni.map((o) => (
-            <li><Chip href={`#occasione-${o.id}`} data-occasione={o.id}>{o.data.chip}</Chip></li>
+            <li class="shrink-0"><Chip href={`#occasioni-${o.id}`} data-occasione={o.id} class="whitespace-nowrap">{o.data.nome}</Chip></li>
           ))}
         </ul>
       </div>
+
+      {(prezzoDa !== null || mostraRecensioni) && (
+        <div class="order-5 mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-dashed border-line pt-5 text-small lg:order-6 lg:mt-8">
+          {prezzoDa !== null && <p>da <strong class="font-medium text-night">{euro(prezzoDa)}</strong></p>}
+          {mostraRecensioni && (
+            <p class="flex items-center gap-2">
+              <span class="flex gap-0.5" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <Star size={13} class="text-gold" />)}</span>
+              {linkGoogle ? (
+                <a href={linkGoogle} target="_blank" rel="noopener" class="text-text underline decoration-line underline-offset-4 hover:decoration-night">{votoTesto} su Google · {recensioni} recensioni</a>
+              ) : (
+                <span>{votoTesto} su Google · {recensioni} recensioni</span>
+              )}
+            </p>
+          )}
+        </div>
+      )}
     </div>
 
-    <div class="relative lg:col-span-5 lg:pl-2">
-      <div class="relative ml-auto w-full max-w-[520px]">
-        <!-- Cupola: una foto per occasione, sovrapposte -->
-        <div class="relative overflow-hidden rounded-[var(--radius-dome)] bg-line" style="aspect-ratio:4/5">
-          {rotazione.map((o, i) => (
+    <!-- Visual: la stessa sala, una foto per occasione dentro l'arco -->
+    <div class="relative lg:col-span-6">
+      <div class="relative mx-auto w-full max-w-[500px] lg:mr-0">
+        <HeroConstellation class="absolute -top-4 -left-1 z-10 w-16 sm:w-20 lg:-left-6" />
+
+        <div class="relative overflow-hidden rounded-[var(--radius-dome)] bg-line" style="aspect-ratio:4/5" data-hero-frame>
+          {occasioni.map((o, i) => (
             <Picture
-              src={o.foto}
-              alt={o.alt}
+              src={o.data.fotoHero}
+              alt={o.data.altHero}
               widths={[400, 640, 960]}
-              sizes="(min-width: 1024px) 38vw, 100vw"
+              sizes="(min-width: 1024px) 500px, 90vw"
               formats={["avif", "webp"]}
               loading={i === 0 ? "eager" : "lazy"}
               fetchpriority={i === 0 ? "high" : "auto"}
               decoding="async"
               class:list={["absolute inset-0 h-full w-full", i > 0 && "opacity-0"]}
-              style={`object-fit:cover;object-position:${o.posizione}`}
+              style={`object-fit:cover;object-position:${o.data.posizioneHero}`}
               data-hero-photo
             />
           ))}
+
+          <!-- Etichetta e puntini: cambiano con la foto (decorativi: le foto hanno già il loro alt) -->
+          <div class="absolute inset-x-3 bottom-3 z-10 flex items-end justify-between gap-3 sm:inset-x-4 sm:bottom-4" aria-hidden="true">
+            <p class="rounded-2xl bg-ivory/90 px-3.5 py-2 text-[0.875rem] leading-snug text-text backdrop-blur-sm sm:text-small">
+              La stessa sala, allestita per:
+              <span class="grid font-medium text-night">
+                {occasioni.map((o, i) => (
+                  <span class:list={["col-start-1 row-start-1", i > 0 && "invisible"]} data-hero-label>{o.data.inSala}</span>
+                ))}
+              </span>
+            </p>
+            <div class="flex shrink-0 items-center gap-1 rounded-full bg-ivory/90 px-2.5 py-2 backdrop-blur-sm">
+              {occasioni.map((_, i) => (
+                <span
+                  class="block h-1.5 w-4 origin-center rounded-full bg-night"
+                  style={i === 0 ? undefined : "transform:scaleX(0.5);opacity:0.35"}
+                  data-hero-dot
+                ></span>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <!-- Filo oro lungo l'arco della cupola: fa da timer per ogni occasione -->
+        <!-- Filo oro decorativo lungo l'arco -->
         <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-gold" viewBox="0 0 100 125" fill="none" aria-hidden="true">
-          <path d="M-2.5 50A52.5 52.5 0 0 1 102.5 50" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1" data-hero-arc />
+          <path d="M-2.5 50A52.5 52.5 0 0 1 102.5 50" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
         </svg>
 
-        <!-- Nuvolette chat: due messaggi per occasione -->
-        <div class="pointer-events-none absolute inset-x-4 top-[38%] z-10 grid sm:inset-x-6 lg:-left-10 lg:right-12" aria-hidden="true">
-          {rotazione.map((o, i) => (
-            <div class:list={["col-start-1 row-start-1 grid gap-2 self-start", i > 0 && "invisible"]} data-hero-chat>
-              <p class:list={[nuvoletta, "rounded-bl-[4px] after:-left-1.5 after:[clip-path:polygon(100%_0,100%_100%,0_100%)]"]}>{o.messaggi[0]}</p>
-              <p class:list={[nuvoletta, "justify-self-end rounded-br-[4px] after:-right-1.5 after:[clip-path:polygon(0_0,100%_100%,0_100%)]"]}>{o.messaggi[1]}</p>
-            </div>
-          ))}
+        <!-- Fumetti chat: fissi, non cambiano con le foto -->
+        <div class:list={[fumetto, "top-[24%] -left-2 rounded-bl-[4px] bg-ivory-soft sm:-left-6 lg:-left-12"]} aria-hidden="true" data-hero-bubble>
+          <p class="text-[0.8125rem] font-medium text-sage-ink">Giulia</p>
+          <p class="text-[0.9375rem] leading-snug text-text">Sabato 14 la sala è libera?</p>
         </div>
-      </div>
-
-      <!-- Le due foto piccole fluttuano (il contenitore esterno resta libero per il parallax) -->
-      <div class="absolute -bottom-8 -left-2 w-[38%] max-w-[210px] lg:-left-4" data-parallax="0.1">
-        <div class:list={["rounded-[var(--radius-photo)] border-[6px] border-ivory", ombra]} data-hero-float>
-          <Dome src={fotoPiccola1} alt="Teglie di pizzette e focaccine pronte su un tavolo di festa." shape="rounded" ratio="1/1" widths={[240, 420]} sizes="210px" class="!rounded-[24px]" />
-        </div>
-      </div>
-      <div class="absolute top-10 -right-2 hidden w-[30%] max-w-[170px] sm:block lg:-right-6" data-parallax="0.15">
-        <div class:list={["rounded-[var(--radius-dome)] border-[6px] border-ivory", ombra]} data-hero-float>
-          <Dome src={fotoPiccola2} alt="Un bambino gioca con uno xilofono colorato sul tappeto." ratio="3/4" widths={[200, 340]} sizes="170px" />
+        <div class:list={[fumetto, "top-[40%] -right-2 rounded-br-[4px] bg-sage-light sm:-right-6 lg:-right-8"]} aria-hidden="true" data-hero-bubble>
+          <p class="text-[0.8125rem] font-medium text-night">Spazio {SETTINGS.nome}</p>
+          <p class="text-[0.9375rem] leading-snug text-text">Sì! Ve la teniamo, ci dite l’orario?</p>
         </div>
       </div>
     </div>

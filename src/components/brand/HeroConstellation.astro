@@ -1,9 +1,7 @@
 ---
 /**
- * La piccola W di Cassiopea accanto alla riga a rotazione dell'hero (docs/BRIEF.md, 6.1).
- * Una stella per occasione: si accendono una alla volta e il filo oro le unisce.
- * Il markup è lo stato statico (tutte accese, filo intero), quello di chi non ha JavaScript
- * o ha chiesto di ridurre il movimento. L'animazione è in src/lib/motion.ts (initHero).
+ * La piccola W di Cassiopea accanto all'arco dell'hero: decorativa e ferma,
+ * cinque stelle oro unite da un filo sottile (stessa forma del logo).
  */
 import { W, W_VIEWBOX, STAR_PATH } from "./constellation-data";
 
@@ -16,11 +14,11 @@ const segments = W.slice(1).map(([x2, y2], i) => ({ x1: W[i]![0], y1: W[i]![1], 
 
 <svg class:list={["hero-constellation overflow-visible text-gold", className]} viewBox={W_VIEWBOX} fill="none" aria-hidden="true">
   {segments.map((s) => (
-    <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="currentColor" stroke-width="1.25" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1" data-hero-segment />
+    <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="currentColor" stroke-width="1.25" stroke-linecap="round" vector-effect="non-scaling-stroke" />
   ))}
   {W.map(([x, y]) => (
     <g transform={`translate(${x} ${y}) scale(1.8)`}>
-      <path d={STAR_PATH} fill="currentColor" data-hero-star />
+      <path d={STAR_PATH} fill="currentColor" />
     </g>
   ))}
 </svg>

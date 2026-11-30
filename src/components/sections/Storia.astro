@@ -1,19 +1,15 @@
 ---
 /**
- * 3. La storia del nome. Primo assaggio di "notte" e "momento wow" del sito (initStory in src/lib/motion.ts):
- * le stelle si accendono, la linea disegna la W, sotto si disegna la tartaruga (guscio, zampe, coda, testa)
- * che poi si riempie; infine il testo, frase per frase.
+ * 3. La storia del nome (initStory in src/lib/motion.ts). Breve e senza bloccare lo scroll:
+ * appena la sezione entra, le stelle si accendono, la linea disegna la W, la tartaruga entra camminando
+ * e il testo compare quasi insieme. Tutto in circa un secondo e mezzo.
  * Il markup è la versione statica completa: così la vede chi non ha JavaScript o ha chiesto di ridurre il movimento.
  */
-import Logo from "../brand/Logo.astro";
 import Star from "../brand/Star.astro";
+import Tortoise from "../brand/Tortoise.astro";
 import { W, W_VIEWBOX, STAR_PATH } from "../brand/constellation-data";
-import { LOGO } from "../brand/logo-data";
 
 const points = W.map(([x, y]) => `${x},${y}`).join(" ");
-const symbol = LOGO.viewBox.symbol.join(" ");
-// tratto di circa 1.4px con il simbolo a 128px (viewBox di 116 unità)
-const stroke = 1.3;
 ---
 
 <section id="storia" class="on-dark relative overflow-hidden bg-night py-28 lg:flex lg:min-h-svh lg:items-center lg:py-20" aria-labelledby="storia-titolo" data-story>
@@ -30,19 +26,9 @@ const stroke = 1.3;
         {W.map(([x, y]) => <path transform={`translate(${x} ${y})`} fill="currentColor" d={STAR_PATH} data-story-star />)}
       </svg>
 
-      <!-- La tartaruga: prima a linee (si disegna), poi piena (il simbolo del logo) -->
+      <!-- La tartaruga del logo: con il movimento entra camminando da sinistra -->
       <div class="relative mx-auto h-32 w-32">
-        <svg class="absolute inset-0 h-full w-full overflow-visible text-gold-soft" viewBox={symbol} fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round">
-          <path d={LOGO.shell} opacity="0" data-story-outline="shell" />
-          {LOGO.legs.map((l) => (
-            <ellipse cx={l.cx} cy={l.cy} rx={l.rx} ry={l.ry} transform={`rotate(${l.rot} ${l.cx} ${l.cy})`} opacity="0" data-story-outline="leg" />
-          ))}
-          <path d={LOGO.tail} opacity="0" data-story-outline="tail" />
-          <path d={LOGO.head} opacity="0" data-story-outline="head" />
-        </svg>
-        <div class="absolute inset-0" data-story-fill>
-          <Logo variant="symbol" tone="negative" label={false} class="h-full w-full opacity-95" />
-        </div>
+        <Tortoise size={128} state="idle" class="!text-ivory" data-story-tortoise />
       </div>
     </div>
 

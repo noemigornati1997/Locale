@@ -23,19 +23,16 @@ export const GET: APIRoute = async () => {
   const logoW = 440;
   const logoH = (logoW * vh) / vw;
   const g = LOGO.gap;
-  const legs = LOGO.legs
-    .map((l) => `<ellipse cx="${l.cx}" cy="${l.cy}" rx="${l.rx}" ry="${l.ry}" transform="rotate(${l.rot} ${l.cx} ${l.cy})"/>`)
-    .join("");
+  const legs = LOGO.legs.map((l) => `<path d="${l.d}"/>`).join("");
 
   // Pannello con base dritta e lato destro ad arco (la cupola del guscio, girata di lato)
   const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <path d="M0 0H${PANEL - 40}C${PANEL + 40} 0 ${PANEL + 40} ${H} ${PANEL - 40} ${H}H0Z" fill="${BRAND.ivory}"/>
   <svg x="${(PANEL - logoW) / 2 - 10}" y="${(H - logoH) / 2}" width="${logoW}" height="${logoH}" viewBox="${vx} ${vy} ${vw} ${vh}" fill="${BRAND.night}">
     <defs><mask id="m" maskUnits="userSpaceOnUse" x="-50" y="-150" width="800" height="300"><rect x="-50" y="-150" width="800" height="300" fill="#fff"/><ellipse cx="${g.cx}" cy="${g.cy}" rx="${g.rx}" ry="${g.ry}" fill="#000"/></mask></defs>
-    <path d="${LOGO.left}"/><path d="${LOGO.right}"/>
-    <g mask="url(#m)"><path d="${LOGO.tail}"/>${legs}<path d="${LOGO.head}"/></g>
+    <path d="${LOGO.spazio}"/><path d="${LOGO.left}"/><path d="${LOGO.right}"/>
+    <g mask="url(#m)"><path d="${LOGO.tail}"/>${legs}<path d="${LOGO.head}" fill-rule="evenodd"/></g>
     <path d="${LOGO.shell}" fill-rule="evenodd"/>
-    <path d="${LOGO.tagline}"/>
   </svg>
 </svg>`;
 

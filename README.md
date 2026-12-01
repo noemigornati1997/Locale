@@ -29,11 +29,11 @@ I valori ancora da compilare sono tra `[parentesi quadre]` e nella pagina compai
 ## Logo
 
 Il logo è SVG inline in `src/components/brand/Logo.astro` (versioni `full`, `compact`, `symbol`; tono `color` o `negative`).
-I tracciati sono generati da `tools/genera-logo.py` a partire dai font Fraunces e Jost:
+I tracciati arrivano dal logo ufficiale `docs/logo/cassiopea-ufficiale.pdf` (Illustrator):
+`tools/genera-logo.mjs` li divide in lettere e parti della tartaruga e scrive `src/components/brand/logo-data.ts`.
 
 ```bash
-pip install fonttools brotli
-python3 tools/genera-logo.py
+node tools/genera-logo.mjs
 ```
 
 ## Struttura

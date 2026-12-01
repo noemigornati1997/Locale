@@ -20,7 +20,7 @@ Rifare da zero il sito di Spazio Cassiopea con il nuovo brand, uno stile moderno
 
 Il logo è la scritta CASSIOPEA in Fraunces maiuscolo (peso 560, dimensione ottica 144, SOFT 0, WONK 0) con sotto "INCONTRI, FESTE E LABORATORI" in Jost 500 maiuscolo. La "O" è una tartaruga vista dall'alto: il guscio è l'anello della lettera; testa ovale in alto, quattro zampe ovali ruotate di ±38° (le anteriori più grandi), coda a triangolo in basso, separate dal guscio da una sottile fessura. Tutto a forme piene, senza stelle né occhi, nel colore `--night`.
 
-**Logo.** Generato da `tools/genera-logo.py` in `src/components/brand/logo-data.ts` (tracciati SVG, nessun font caricato) e disegnato da `Logo.astro` come SVG inline animabile per parti (`wordmark`, `tagline`, `shell`, `head`, `leg-1`…`leg-4`, `tail`). Tre versioni: completo, solo scritta (header desktop), solo simbolo (header mobile e favicon), ciascuna anche in negativo per il footer scuro.
+**Logo.** Logo ufficiale in `docs/logo/cassiopea-ufficiale.pdf`; `tools/genera-logo.mjs` ne estrae i tracciati in `src/components/brand/logo-data.ts` (nessun font caricato) e `Logo.astro` lo disegna come SVG inline animabile per parti (`spazio`, `wordmark`, `shell`, `head`, `leg-fl`…`leg-br`, `tail`). La testa della tartaruga è anche la "O" di SPAZIO. Tre versioni: completo (header desktop e footer), solo CASSIOPEA, solo simbolo (header mobile e favicon), ciascuna anche in negativo per il footer scuro.
 
 ### Palette (token CSS)
 

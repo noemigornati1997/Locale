@@ -175,9 +175,9 @@ const waProva = waUrl("Vorrei sapere se lo spazio è libero per una data. Mi dit
         </Card>
       </div>
       <div class="grid items-end gap-6 md:grid-cols-[1.2fr_1fr]">
-        <Dome src={hero.data.foto} alt={hero.data.alt} ratio="4/5" priority />
+        <Dome src={hero.data.foto[0]!.src} alt={hero.data.foto[0]!.alt} ratio="4/5" priority />
         <div class="space-y-6">
-          <Dome src={occasioni[1]!.data.foto} alt={occasioni[1]!.data.alt} shape="rounded" ratio="4/3" sizes="(min-width: 768px) 40vw, 100vw" />
+          <Dome src={occasioni[1]!.data.foto[0]!.src} alt={occasioni[1]!.data.foto[0]!.alt} shape="rounded" ratio="4/3" sizes="(min-width: 768px) 40vw, 100vw" />
           <p class="text-small text-sage-ink">Foto in maschera a cupola e con angoli arrotondati (AVIF/WebP, lazy load).</p>
         </div>
       </div>

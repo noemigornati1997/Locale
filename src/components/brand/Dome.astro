@@ -2,6 +2,7 @@
 /**
  * Foto in maschera a cupola (arco in alto, base dritta) o con angoli molto arrotondati.
  * Le immagini passano da astro:assets: AVIF/WebP, dimensioni responsive, lazy load.
+ * Quello che si mette dentro <Dome>…</Dome> si sovrappone alla foto (posizionatelo con absolute).
  */
 import { Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -42,4 +43,6 @@ const {
     class="block h-full w-full"
     style={`object-fit:cover;object-position:${position};width:100%;height:100%`}
   />
+  <!-- eventuali elementi sopra la foto (fumetti, etichette) -->
+  <slot />
 </div>

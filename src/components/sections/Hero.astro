@@ -1,20 +1,20 @@
 ---
 /**
- * 1. Hero: spiega in generale cos'è lo spazio. La personalizzazione per occasione resta nella sezione Occasioni.
- * Sinistra: riga info, titolo, sottotitolo, bottoni, pillole-scorciatoia verso #occasioni-<id>, riga di fiducia.
- * Destra: un solo arco con la stessa sala allestita per ogni occasione (foto da src/content/occasioni),
- * etichetta e puntini che cambiano con la foto, due fumetti chat fissi.
- * Il markup è già lo stato statico (prima foto): così lo vede chi non ha JavaScript o ha chiesto
- * di ridurre il movimento. La rotazione e i fumetti sono in src/lib/motion.ts (initHero).
+ * 1. Hero: spiega in generale cos'è lo spazio. La personalizzazione per occasione resta nella sezione Occasioni
+ * (lì ci sono le foto della sala allestita per ogni occasione).
+ * Desktop: la foto della sala è lo sfondo a tutta pagina, sotto anche l'header trasparente; il testo sta
+ * a sinistra, sul muro chiaro della foto. Mobile: prima il testo su fondo avorio, poi la foto a tutta larghezza.
+ * Ordine del testo: riga info, titolo, sottotitolo, bottoni, pillole verso #occasioni-<id>, riga di fiducia
+ * (su mobile la riga di fiducia viene prima delle pillole).
  */
 import { Picture } from "astro:assets";
 import Star from "../brand/Star.astro";
-import HeroConstellation from "../brand/HeroConstellation.astro";
 import Button from "../ui/Button.astro";
 import Chip from "../ui/Chip.astro";
-import Icon from "../ui/Icon.astro";
 import { SETTINGS, PREZZI, euro } from "../../lib/site";
 import { getOccasioni } from "../../lib/content";
+// SEGNAPOSTO finché non ci sono le foto vere: la sala allestita per una festa, con il muro libero a sinistra
+import sala from "../../assets/foto/sala-compleanno-01.webp";
 
 const occasioni = await getOccasioni();
 
@@ -23,50 +23,46 @@ const prezzoDa = PREZZI.prezzoDa;
 const { voto, recensioni, link: linkGoogle } = SETTINGS.google;
 const mostraRecensioni = voto !== null && recensioni !== null;
 const votoTesto = voto?.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-const info = [
-  { icona: "pin", testo: `${SETTINGS.comune} centro` },
-  { icona: "people", testo: `Fino a ${SETTINGS.capienza.max} persone` },
-  { icona: "sparkle", testo: "Pulizie incluse" },
-] as const;
-
-const fumetto =
-  "absolute z-10 w-max max-w-[15rem] rounded-[18px] px-4 py-2.5 shadow-[0_12px_28px_-14px_color-mix(in_oklab,var(--night-deep)_55%,transparent),0_1px_2px_color-mix(in_oklab,var(--night-deep)_12%,transparent)]";
 ---
 
-<section id="top" class="relative overflow-hidden pt-8 pb-16 md:pt-14 lg:pt-16 lg:pb-24" aria-labelledby="hero-titolo" data-hero>
-  <Star size={14} class="absolute top-[10%] left-[46%] hidden text-gold opacity-70 lg:block" twinkle />
-  <Star size={18} class="absolute top-[6%] right-[6%] hidden text-gold opacity-60 lg:block" twinkle />
-
-  <div class="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+<section
+  id="top"
+  class="relative isolate overflow-hidden lg:-mt-[72px] lg:flex lg:min-h-[max(100svh,720px)] lg:items-center lg:pt-[72px]"
+  aria-labelledby="hero-titolo"
+  data-hero
+>
+  <div class="wrap pt-8 pb-10 md:pt-14 lg:py-16">
     <!-- Testo. Su mobile la riga di fiducia sta prima delle pillole, su desktop dopo -->
-    <div class="flex min-w-0 flex-col lg:col-span-6">
-      <ul class="label-caps order-1 flex flex-wrap gap-x-4 gap-y-2 !text-[0.875rem] !tracking-[0.12em] text-sage-ink" aria-label="In breve">
-        {info.map((i) => (
-          <li class="flex items-center gap-2"><Icon name={i.icona} size={18} />{i.testo}</li>
-        ))}
-      </ul>
+    <!-- 35rem da 1024px: il minimo perché le quattro pillole stiano su una riga. Il sottotitolo resta a 31rem. -->
+    <div class="flex min-w-0 flex-col lg:max-w-[35rem]">
+      <!-- Una riga da 640px; sotto va su due righe, senza il punto in fondo alla prima -->
+      <p class="label-caps order-1 flex flex-wrap gap-x-[0.6em] !text-[0.875rem] !tracking-[0.12em] text-sage-ink sm:flex-nowrap sm:whitespace-nowrap">
+        <span>Sala feste ed eventi</span>
+        <span class="hidden sm:inline" aria-hidden="true">·</span>
+        <span>{SETTINGS.comune} centro</span>
+      </p>
 
-      <h1 id="hero-titolo" class="order-2 mt-5 text-[clamp(2.875rem,1.95rem+3.4vw,4.75rem)] leading-[1.04] lg:mt-7">
-        Il salotto grande
-        <em class="block">che a casa non hai.</em>
+      <!-- Da 1024px il titolo sta in due righe (48-52px): più grande, la prima riga coprirebbe i palloncini -->
+      <h1 id="hero-titolo" class="order-2 mt-5 text-[clamp(2.875rem,1.95rem+3.4vw,3.5rem)] leading-[1.04] text-balance lg:mt-7 lg:text-[clamp(3rem,1rem+3.1vw,3.25rem)]">
+        Uno spazio tutto vostro
+        <em class="block">per stare insieme.</em>
       </h1>
 
-      <p class="order-3 mt-5 max-w-[34rem] text-[1.125rem] leading-[1.55] md:text-[1.25rem] lg:mt-7">
-        Una sala tutta per voi nel centro di {SETTINGS.comune}, per compleanni, cene tra amici, feste di squadra e corsi. Voi portate cibo e invitati, a pulire pensiamo noi.
+      <p class="order-3 mt-5 max-w-[34rem] text-[1.125rem] leading-[1.55] md:text-[1.25rem] lg:mt-7 lg:max-w-[31rem]">
+        Una sala tutta per voi, fino a {SETTINGS.capienza.max} persone, per compleanni, cene tra amici, feste di squadra e corsi. Voi portate cibo e invitati, a pulire pensiamo noi.
       </p>
 
       <div class="order-4 mt-7" data-hero-cta>
         <div class="flex flex-wrap gap-3">
           <Button href="#contatti" icon="whatsapp" arrow={false} class="w-full sm:w-auto">Chiedi disponibilità</Button>
-          <Button href="#spazio" variant="secondary" arrow={false} class="!hidden sm:!inline-flex">Guarda lo spazio</Button>
+          <Button href="#spazio" variant="secondary" arrow={false} class="!hidden bg-ivory/70 sm:!inline-flex">Guarda lo spazio</Button>
         </div>
         <p class="mt-3 text-small text-sage-ink">Rispondiamo su WhatsApp in giornata</p>
       </div>
 
       <div class="order-6 mt-8 lg:order-5 lg:mt-9">
         <p class="text-small font-medium text-sage-ink" id="hero-pillole">Cosa volete organizzare?</p>
-        <ul class="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] md:-mx-12 md:px-12 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" aria-labelledby="hero-pillole">
+        <ul class="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] md:-mx-12 md:px-12 lg:mx-0 lg:overflow-visible lg:px-0" aria-labelledby="hero-pillole">
           {occasioni.map((o) => (
             <li class="shrink-0"><Chip href={`#occasioni-${o.id}`} data-occasione={o.id} class="whitespace-nowrap">{o.data.nome}</Chip></li>
           ))}
@@ -89,73 +85,26 @@ const fumetto =
         </div>
       )}
     </div>
-
-    <!-- Visual: la stessa sala, una foto per occasione dentro l'arco -->
-    <div class="relative lg:col-span-6">
-      <div class="relative mx-auto w-full max-w-[500px] lg:mr-0">
-        <HeroConstellation class="absolute -top-4 -left-1 z-10 w-16 sm:w-20 lg:-left-6" />
-
-        <div class="relative overflow-hidden rounded-[var(--radius-dome)] bg-line" style="aspect-ratio:4/5" data-hero-frame>
-          {occasioni.map((o, i) => (
-            <Picture
-              src={o.data.fotoHero}
-              alt={o.data.altHero}
-              widths={[400, 640, 960]}
-              sizes="(min-width: 1024px) 500px, 90vw"
-              formats={["avif", "webp"]}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchpriority={i === 0 ? "high" : "auto"}
-              decoding="async"
-              class:list={["absolute inset-0 h-full w-full", i > 0 && "opacity-0"]}
-              style={`object-fit:cover;object-position:${o.data.posizioneHero}`}
-              data-hero-photo
-            />
-          ))}
-
-          <!-- Etichetta e puntini: cambiano con la foto (decorativi: le foto hanno già il loro alt) -->
-          <div class="absolute inset-x-3 bottom-3 z-10 flex items-end justify-between gap-3 sm:inset-x-4 sm:bottom-4" aria-hidden="true">
-            <p class="rounded-2xl bg-ivory/90 px-3.5 py-2 text-[0.875rem] leading-snug text-text backdrop-blur-sm sm:text-small">
-              La stessa sala, allestita per:
-              <span class="grid font-medium text-night">
-                {occasioni.map((o, i) => (
-                  <span class:list={["col-start-1 row-start-1", i > 0 && "invisible"]} data-hero-label>{o.data.inSala}</span>
-                ))}
-              </span>
-            </p>
-            <div class="flex shrink-0 items-center gap-1 rounded-full bg-ivory/90 px-2.5 py-2 backdrop-blur-sm">
-              {occasioni.map((_, i) => (
-                <span
-                  class="block h-1.5 w-4 origin-center rounded-full bg-night"
-                  style={i === 0 ? undefined : "transform:scaleX(0.5);opacity:0.35"}
-                  data-hero-dot
-                ></span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <!-- Filo oro decorativo lungo l'arco -->
-        <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-gold" viewBox="0 0 100 125" fill="none" aria-hidden="true">
-          <path d="M-2.5 50A52.5 52.5 0 0 1 102.5 50" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-        </svg>
-
-        <!-- Fumetti chat: fissi, non cambiano con le foto -->
-        <div class:list={[fumetto, "top-[24%] -left-2 rounded-bl-[4px] bg-ivory-soft sm:-left-6 lg:-left-12"]} aria-hidden="true" data-hero-bubble>
-          <p class="text-[0.8125rem] font-medium text-sage-ink">Giulia</p>
-          <p class="text-[0.9375rem] leading-snug text-text">Sabato 14 la sala è libera?</p>
-        </div>
-        <div class:list={[fumetto, "top-[40%] -right-2 rounded-br-[4px] bg-sage-light sm:-right-6 lg:-right-8"]} aria-hidden="true" data-hero-bubble>
-          <p class="text-[0.8125rem] font-medium text-night">Spazio {SETTINGS.nome}</p>
-          <p class="text-[0.9375rem] leading-snug text-text">Sì! Ve la teniamo, ci dite l’orario?</p>
-        </div>
-      </div>
-    </div>
   </div>
+
+  <!-- La sala: sfondo a tutta pagina da 1024px, sotto il testo su mobile.
+       Da 1024px la foto è più larga dello schermo e ancorata a sinistra: il muro chiaro (il 38% sinistro
+       della foto) cade sotto il testo, tavolo e palloncini restano a destra. -->
+  <Picture
+    src={sala}
+    alt="La sala allestita per un compleanno: tavolo apparecchiato con torta, palloncini verdi e oro, angolo bimbi con giochi e libri."
+    widths={[640, 960, 1280, 1672]}
+    sizes="(min-width: 1024px) 140vw, 100vw"
+    formats={["avif", "webp"]}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="block aspect-[16/10] w-full object-cover object-[72%_50%] lg:absolute lg:top-0 lg:left-0 lg:-z-20 lg:aspect-auto lg:h-full lg:w-[140%] lg:max-w-none lg:object-[0%_50%] xl:w-[125%]"
+  />
+  <!-- Da 1024px: sfumatura avorio da sinistra tra foto e testo. Il muro libero della foto non basta per
+       tutta la colonna: senza, sottotitolo, pillole e scritte piccole finirebbero sopra tavolo e palloncini. -->
+  <div
+    class="hidden lg:absolute lg:inset-0 lg:-z-10 lg:block lg:bg-linear-to-r lg:from-ivory/90 lg:from-38% lg:via-ivory/60 lg:via-56% lg:to-transparent lg:to-80% xl:from-32% xl:via-48% xl:to-68%"
+    aria-hidden="true"
+  ></div>
 </section>
-
-<script>
-  import { initHero } from "../../lib/motion";
-
-  const hero = document.querySelector<HTMLElement>("[data-hero]");
-  if (hero) initHero(hero);
-</script>

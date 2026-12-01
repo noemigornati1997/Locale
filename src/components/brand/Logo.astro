@@ -1,11 +1,12 @@
 ---
 /**
- * Logo Cassiopea, SVG inline (animabile per parti).
- * variant: "full" scritta + sottotitolo · "compact" solo scritta · "symbol" solo tartaruga
+ * Logo ufficiale Spazio Cassiopea (docs/logo/cassiopea-ufficiale.pdf), SVG inline animabile per parti.
+ * variant: "full" logo ufficiale (SPAZIO sopra, CASSIOPEA sotto) · "compact" solo CASSIOPEA · "symbol" solo tartaruga
  * tone:    "color" verde del logo su chiaro · "negative" avorio su scuro
  * live:    la tartaruga della "O" diventa la mascotte viva (src/lib/tortoise.ts), allineata al pixel:
  *          stesse forme, stessa posizione, dentro lo stesso SVG della scritta.
- * Parti con classe: wordmark, tagline, tortoise, shell, head, leg-fl…leg-br, tail
+ *          La sua testa è anche la "O" di SPAZIO.
+ * Parti con classe: wordmark, spazio, tortoise, shell, head, leg-fl…leg-br, tail
  */
 import { LOGO } from "./logo-data";
 import TortoiseParts from "./TortoiseParts.astro";
@@ -23,7 +24,7 @@ interface Props {
 const { variant = "full", tone = "color", class: className, label = true, live = false } = Astro.props;
 const vb = LOGO.viewBox[variant].join(" ");
 const [Cx, Cy] = LOGO.center;
-const nomeCompleto = `${SETTINGS.nome}, ${SETTINGS.payoff.toLowerCase()}`;
+const nomeCompleto = `Spazio ${SETTINGS.nome}`;
 ---
 
 <svg
@@ -35,6 +36,7 @@ const nomeCompleto = `${SETTINGS.nome}, ${SETTINGS.payoff.toLowerCase()}`;
   aria-hidden={label ? undefined : "true"}
   data-logo={variant}
 >
+  {variant === "full" && <path class="spazio" d={LOGO.spazio} />}
   {variant !== "symbol" && (
     <g class="wordmark">
       <path d={LOGO.left} />
@@ -46,7 +48,6 @@ const nomeCompleto = `${SETTINGS.nome}, ${SETTINGS.payoff.toLowerCase()}`;
       <TortoiseParts extras={live} />
     </g>
   </g>
-  {variant === "full" && <path class="tagline" d={LOGO.tagline} />}
 </svg>
 
 <script>

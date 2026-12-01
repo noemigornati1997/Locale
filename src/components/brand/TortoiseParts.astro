@@ -28,15 +28,16 @@ const toPivot = (px: number, py: number) => `translate(${fmt(-(Cx + px))} ${fmt(
 
 // Perni: collo sul bordo alto del guscio, coda sul bordo basso,
 // spalle e anche a 7/10 della distanza tra il centro e la zampa (nascoste sotto il guscio)
-const NECK = { x: 0, y: -36 };
-const TAIL = { x: 0, y: 34 };
+const shellRy = Number(g.ry) - 1.5;
+const NECK = { x: 0, y: -fmt(shellRy) };
+const TAIL = { x: 0, y: fmt(shellRy) };
 const names = ["leg-fl", "leg-fr", "leg-bl", "leg-br"] as const;
 const legs = LOGO.legs.map((l, i) => {
   const lx = Number(l.cx) - Cx;
   const ly = Number(l.cy) - Cy;
   const px = fmt(lx * 0.7);
   const py = fmt(ly * 0.7);
-  return { name: names[i]!, px, py, cx: fmt(lx - px), cy: fmt(ly - py), rx: l.rx, ry: l.ry, rot: l.rot };
+  return { name: names[i]!, px, py, d: l.d };
 });
 
 const STAR = "M0-6.2Q1.24-1.24 6.2 0Q1.24 1.24 0 6.2Q-1.24 1.24-6.2 0Q-1.24-1.24 0-6.2Z";
@@ -60,14 +61,14 @@ const burst = Array.from({ length: 5 }, (_, i) => (i * 72 - 90) * (Math.PI / 180
       {legs.map((l) => (
         <g transform={`translate(${l.px} ${l.py})`}>
           <g class={l.name} data-t={l.name}>
-            <ellipse cx={l.cx} cy={l.cy} rx={l.rx} ry={l.ry} transform={`rotate(${l.rot} ${l.cx} ${l.cy})`} />
+            <path d={l.d} transform={toPivot(l.px, l.py)} />
           </g>
         </g>
       ))}
       <g transform={`translate(${NECK.x} ${NECK.y})`}>
         <g data-t="look">
           <g class="head" data-t="head">
-            <path d={LOGO.head} transform={toPivot(NECK.x, NECK.y)} />
+            <path d={LOGO.head} fill-rule="evenodd" transform={toPivot(NECK.x, NECK.y)} />
             {eyes && (
               <g class="eyes fill-ivory" data-t="eyes">
                 <ellipse cx="-3.7" cy="-17.5" rx="1.45" ry="1.65" />

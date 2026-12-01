@@ -23,9 +23,9 @@ const corrente = Astro.url.pathname;
 
 // Centro della tartaruga dentro il logo, per mettere il fumetto proprio sotto la "O"
 const [Cx] = LOGO.center;
-const compact = LOGO.viewBox.compact;
-const LOGO_H = 42; // altezza del logo desktop in px (h-[42px])
-const oDesktop = Math.round(((Cx - compact[0]) * LOGO_H) / compact[3]);
+const full = LOGO.viewBox.full;
+const LOGO_H = 52; // altezza del logo desktop in px (h-[52px])
+const oDesktop = Math.round(((Cx - full[0]) * LOGO_H) / full[3]);
 const oMobile = 22; // simbolo da 44px, tartaruga al centro
 ---
 
@@ -37,7 +37,7 @@ const oMobile = 22; // simbolo da 44px, tartaruga al centro
   <div class="wrap flex h-[72px] items-center justify-between gap-6">
     <div class="relative shrink-0" style={`--o-sm:${oMobile}px;--o-lg:${oDesktop}px`}>
       <a href={home ? "#top" : "/"} class="flex items-center rounded-md" aria-label={`${SETTINGS.nome}, torna all'inizio`} data-logo-link>
-        <Logo variant="compact" label={false} live class="hidden h-[42px] w-auto lg:block" />
+        <Logo variant="full" label={false} live class="hidden h-[52px] w-auto lg:block" />
         <Logo variant="symbol" label={false} live class="h-11 w-11 lg:hidden" />
       </a>
       <!-- "piano, piano…": la prima volta per sessione che la tartaruga si nasconde -->

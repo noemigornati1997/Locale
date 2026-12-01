@@ -17,16 +17,28 @@ interface Props {
 }
 const { href, name, value, checked, icon, class: className, ...data } = Astro.props;
 const base =
-  "chip inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-ivory-soft px-4 py-2 text-small font-medium text-night no-underline transition-[background-color,border-color,color] duration-[var(--dur-fast)] ease-out hover:border-night/50";
+  "chip inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-ivory-soft px-4 py-2 text-small font-medium text-night no-underline ease-out";
+/* Link (pillole dell'hero): al passaggio e al focus verde pieno, testo crema, si solleva di 2px.
+   L'ombra sta su ::after e appare solo con l'opacità. Con prefers-reduced-motion: solo il cambio di colore. */
+const link = [
+  "relative transition-[background-color,border-color,color,transform] duration-200",
+  "hover:-translate-y-0.5 hover:border-night hover:bg-night hover:text-ivory",
+  "focus-visible:-translate-y-0.5 focus-visible:border-night focus-visible:bg-night focus-visible:text-ivory",
+  "motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0",
+  "after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:opacity-0 after:transition-opacity after:duration-200",
+  "after:shadow-[0_8px_18px_-10px_color-mix(in_oklab,var(--night-deep)_60%,transparent)]",
+  "hover:after:opacity-100 focus-visible:after:opacity-100 motion-reduce:after:hidden",
+].join(" ");
+const scelta = "transition-[background-color,border-color,color] duration-[var(--dur-fast)] hover:border-night/50";
 ---
 
 {href ? (
-  <a href={href} class:list={[base, className]} {...data}>
+  <a href={href} class:list={[base, link, className]} {...data}>
     {icon && <Icon name={icon} size={18} class="text-sage-ink" />}
     <slot />
   </a>
 ) : (
-  <label class:list={[base, "cursor-pointer has-checked:border-night has-checked:bg-night has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-[var(--focus)]", className]}>
+  <label class:list={[base, scelta, "cursor-pointer has-checked:border-night has-checked:bg-night has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-[var(--focus)]", className]}>
     <input class="sr-only" type="radio" name={name} value={value} checked={checked} {...data} />
     {icon && <Icon name={icon} size={18} />}
     <slot />

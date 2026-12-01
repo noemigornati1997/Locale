@@ -445,94 +445,6 @@ export const TORTOISE = {
   sleep: { head: { y: 9, scale: 0.82 }, zzz: 3.6, rise: 16, gap: 0.9 },
 } as const;
 
-/* ------------------------------------------------------------------
-   HERO
-   Il markup di partenza è già lo stato statico (prima foto, fumetti visibili):
-   è quello che vede chi non ha JavaScript o ha chiesto di ridurre il movimento.
-   Con il movimento: i due fumetti entrano uno dopo l'altro (una volta sola) e le foto della sala
-   ruotano in dissolvenza ogni HERO.every secondi, insieme all'etichetta e ai puntini.
-   La rotazione si ferma col mouse sopra la foto, fuori schermo e con la scheda nascosta.
-   ------------------------------------------------------------------ */
-const HERO = {
-  every: 4.5, // secondi per ogni foto
-  fade: duration.slowest, // 1.2s di dissolvenza incrociata
-  zoom: 1.04,
-  label: duration.base,
-  dotOff: { scaleX: 0.5, opacity: 0.35 }, // puntino spento: metà larghezza e più chiaro
-  bubbleStart: 0.6,
-  bubbleIn: 0.5,
-  bubbleGap: 0.9,
-  rise: 12,
-} as const;
-
-export function initHero(root: HTMLElement): void {
-  const all = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
-  const photos = all<HTMLElement>("[data-hero-photo]");
-  const labels = all<HTMLElement>("[data-hero-label]");
-  const dots = all<HTMLElement>("[data-hero-dot]");
-  const bubbles = all<HTMLElement>("[data-hero-bubble]");
-  const frame = root.querySelector<HTMLElement>("[data-hero-frame]");
-  const n = photos.length;
-
-  const mm = gsap.matchMedia();
-  mm.add(MOTION_OK, () => {
-    // Fumetti: entrano in sequenza una volta sola
-    const intro = gsap.timeline({ delay: HERO.bubbleStart });
-    bubbles.forEach((b, i) =>
-      intro.fromTo(b, { autoAlpha: 0, y: HERO.rise }, { autoAlpha: 1, y: 0, duration: HERO.bubbleIn, ease: ease.out }, i * HERO.bubbleGap),
-    );
-
-    if (n < 2 || labels.length !== n || dots.length !== n || !frame) return () => intro.progress(1).kill();
-
-    gsap.set(photos, { autoAlpha: 0, zIndex: 0 });
-    gsap.set(photos[0]!, { autoAlpha: 1, zIndex: 1 });
-    gsap.set(labels.slice(1), { autoAlpha: 0, y: HERO.rise });
-    gsap.set(dots, { ...HERO.dotOff });
-    gsap.set(dots[0]!, { scaleX: 1, opacity: 1 });
-
-    let current = 0;
-    const show = (to: number) => {
-      const from = current;
-      current = to;
-      gsap.set(photos, { zIndex: 0 });
-      gsap.set(photos[from]!, { zIndex: 1 });
-      gsap.set(photos[to]!, { zIndex: 2 });
-      gsap.fromTo(photos[to]!, { autoAlpha: 0, scale: HERO.zoom }, {
-        autoAlpha: 1, scale: 1, duration: HERO.fade, ease: ease.inOut,
-        onComplete: () => void gsap.set(photos[from]!, { autoAlpha: 0 }),
-      });
-      gsap.to(labels[from]!, { autoAlpha: 0, y: -HERO.rise, duration: HERO.label, ease: ease.out });
-      gsap.fromTo(labels[to]!, { autoAlpha: 0, y: HERO.rise }, { autoAlpha: 1, y: 0, duration: HERO.label, ease: ease.out });
-      gsap.to(dots[from]!, { ...HERO.dotOff, duration: HERO.label, ease: ease.out });
-      gsap.to(dots[to]!, { scaleX: 1, opacity: 1, duration: HERO.label, ease: ease.out });
-    };
-
-    const timer = gsap.delayedCall(HERO.every, () => {
-      show((current + 1) % n);
-      timer.restart(true);
-    });
-
-    // In pausa se la foto è fuori schermo, la scheda è nascosta o il mouse è sopra la foto
-    let visible = false;
-    let hovered = false;
-    const update = () => void timer.paused(!visible || hovered);
-    const visibility = { pause: () => ((visible = false), update()), resume: () => ((visible = true), update()) };
-    const stop = playWhenVisible(frame, [visibility, intro]);
-    const enter = () => ((hovered = true), update());
-    const leave = () => ((hovered = false), update());
-    frame.addEventListener("pointerenter", enter);
-    frame.addEventListener("pointerleave", leave);
-
-    return () => {
-      stop();
-      timer.kill();
-      intro.kill();
-      frame.removeEventListener("pointerenter", enter);
-      frame.removeEventListener("pointerleave", leave);
-    };
-  });
-}
-
 /** ScrollTrigger caricato e registrato una volta sola (il modulo è condiviso con initMotion) */
 async function loadScrollTrigger() {
   const { ScrollTrigger } = await import("gsap/ScrollTrigger");
@@ -577,16 +489,16 @@ export function refreshText(el: HTMLElement): void {
 
 /* ------------------------------------------------------------------
    OCCASIONI (docs/BRIEF.md, 6.2)
-   Desktop: la foto esce chiudendosi dall'alto, la nuova si apre dal basso (clip-path);
-   il testo esce salendo e il nuovo entra salendo di 12px. Una stella oro scorre lungo la lista.
+   Desktop (da 900px): al cambio di tab il pannello esce e il nuovo entra in dissolvenza (circa 400ms in tutto);
+   nella galleria la foto nuova compare in dissolvenza sopra la vecchia.
    Su mobile, con "riduci movimento" o senza JavaScript il cambio è immediato.
    ------------------------------------------------------------------ */
-const OCC = { out: 0.35, in: 0.7, rise: 12 } as const;
+const OCC = { out: 0.16, in: 0.24, photo: 0.4, desktop: `${MOTION_OK} and (min-width: 900px)` } as const;
 
-/** Restituisce show(panel): mostra quel pannello e nasconde gli altri (classe `hidden`) */
-export function panelSwitcher(panels: HTMLElement[], hidden = "lg:hidden"): (to: HTMLElement) => void {
-  const animated = window.matchMedia(MOTION_DESKTOP);
-  let shown = panels.find((p) => !p.classList.contains(hidden)) ?? panels[0]!;
+/** Restituisce show(panel): mostra quel pannello e mette agli altri l'attributo `off` (che il CSS nasconde) */
+export function panelSwitcher(panels: HTMLElement[], off = "data-off"): (to: HTMLElement) => void {
+  const animated = window.matchMedia(OCC.desktop);
+  let shown = panels.find((p) => !p.hasAttribute(off)) ?? panels[0]!;
   let target = shown;
   let busy = false;
   let current: gsap.core.Timeline | null = null;
@@ -607,15 +519,10 @@ export function panelSwitcher(panels: HTMLElement[], hidden = "lg:hidden"): (to:
       if (hurry || tl.duration() === 0) tl.progress(1);
     });
   const swap = (to: HTMLElement) => {
-    panels.forEach((p) => p.classList.toggle(hidden, p !== to));
+    panels.forEach((p) => p.toggleAttribute(off, p !== to));
     shown = to;
   };
-  const parts = (p: HTMLElement) => ({
-    photo: p.querySelector<HTMLElement>("[data-mask]"),
-    text: p.querySelector<HTMLElement>("[data-panel-text]"),
-  });
-
-  // Se mentre una foto cambia si passa su un'altra occasione, si va diretti all'ultima scelta
+  // Se mentre un pannello cambia si sceglie un'altra occasione, si va diretti all'ultima scelta
   const run = async () => {
     if (busy) return;
     busy = true;
@@ -626,21 +533,10 @@ export function panelSwitcher(panels: HTMLElement[], hidden = "lg:hidden"): (to:
         swap(to);
         break;
       }
-      const a = parts(from);
-      const b = parts(to);
-      await step((tl) => {
-        if (a.photo) tl.to(a.photo, { clipPath: "inset(100% 0% 0% 0%)", duration: OCC.out, ease: ease.inOut }, 0);
-        if (a.text) tl.to(a.text, { opacity: 0, y: -OCC.rise, duration: OCC.out, ease: ease.inOut }, 0);
-      });
+      await step((tl) => tl.to(from, { opacity: 0, duration: OCC.out, ease: ease.inOut }));
       swap(to);
-      gsap.set([a.photo, a.text].filter(Boolean), { clearProps: "clipPath,opacity,transform" });
-      if (b.photo) gsap.killTweensOf(b.photo);
-      await step((tl) => {
-        if (b.photo)
-          tl.fromTo(b.photo, { opacity: 1, clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: OCC.in, ease: ease.out, clearProps: "clipPath" }, 0);
-        if (b.text)
-          tl.fromTo(b.text, { opacity: 0, y: OCC.rise }, { opacity: 1, y: 0, duration: duration.base, ease: ease.out, clearProps: "opacity,transform" }, 0.1);
-      });
+      gsap.set(from, { clearProps: "opacity" });
+      await step((tl) => tl.fromTo(to, { opacity: 0 }, { opacity: 1, duration: OCC.in, ease: ease.out, clearProps: "opacity" }));
     }
     busy = false;
     hurry = false;
@@ -652,17 +548,20 @@ export function panelSwitcher(panels: HTMLElement[], hidden = "lg:hidden"): (to:
   };
 }
 
-/** La stella oro che scorre lungo la lista fino all'occasione attiva (relativa al contenitore della stella) */
-export function slideStar(star: Element, tab: HTMLElement, instant = false): void {
-  const box = star.parentElement;
-  if (!box) return;
-  // offsetTop ignora le trasformazioni: la posizione resta giusta anche mentre la lista sta entrando
-  let top = 0;
-  for (let el: HTMLElement | null = tab; el && el !== box; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
-  const h = star.getBoundingClientRect().height;
-  const y = top + tab.offsetHeight / 2 - h / 2;
-  gsap.to(star, { y, duration: instant || prefersReducedMotion() ? 0 : duration.base, ease: ease.inOut, overwrite: true });
+/** Galleria di un'occasione: mostra la foto `to` (attributo hidden) sopra `from`, in dissolvenza */
+export function swapPhoto(from: HTMLElement, to: HTMLElement): void {
+  if (from === to) return;
+  gsap.killTweensOf([from, to]);
+  to.hidden = false;
+  const done = () => {
+    from.hidden = true;
+    gsap.set([from, to], { clearProps: "opacity,zIndex" });
+  };
+  if (!window.matchMedia(OCC.desktop).matches) return done();
+  gsap.set(from, { zIndex: 0 });
+  gsap.fromTo(to, { opacity: 0, zIndex: 1 }, { opacity: 1, duration: OCC.photo, ease: ease.out, onComplete: done });
 }
+
 
 /* ------------------------------------------------------------------
    COME FUNZIONA (docs/BRIEF.md, 6.5): StepsConstellation

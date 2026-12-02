@@ -6,7 +6,7 @@ Nov 23, 2026 · @Noemi
 
 Rifare da zero il sito di Spazio Cassiopea con il nuovo brand, uno stile moderno e un sistema di animazioni curato. L'obiettivo commerciale resta uno solo: far arrivare richieste di disponibilità su WhatsApp. La bozza attuale è su [locale-gold.vercel.app](https://locale-gold.vercel.app/).
 
-**Il locale.** Sala da affittare a ore nel centro di Ossona (MI), per 25-30 persone. Il cibo lo portano gli ospiti, non si cucina: ci sono fornetto per scaldare, frigorifero, angolo bimbi e bagno interno. Non c'è la TV e non ci sarà: il sito non la cita e non la fa intuire in nessun modo (testi, illustrazioni, disposizioni della sala). Le pulizie finali sono comprese. Le fasce sono pomeriggio, sera o giornata intera.
+**Il locale.** Sala da affittare a ore nel centro di Ossona (MI), per 25-30 persone. Il cibo lo portano gli ospiti, non si cucina: ci sono fornetto per scaldare, frigorifero, angolo bimbi e bagno interno. Non c'è la TV e non ci sarà: il sito non la cita e non la fa intuire in nessun modo (testi, illustrazioni, disposizioni della sala). Le pulizie finali sono comprese. Le fasce sono mattina, pomeriggio, sera o tutta la giornata.
 
 **A chi parla.** Il pubblico principale sono genitori 28-45 anni della zona che organizzano compleanni dei figli. Seguono gruppi di amici (serate), allenatori e rappresentanti di classe (cene di classe e di squadra). Un pubblico secondario, nei giorni feriali, sono professionisti che cercano uno spazio per corsi e riunioni.
 
@@ -243,7 +243,7 @@ Su mobile la stessa sequenza parte da sola quando la sezione entra nello schermo
 **Contenuto.** Titolo "Cinque passi, *zero pensieri*". I passi diventano cinque, uno per stella:
 
 1. Scriveteci su WhatsApp con l'occasione e quanti siete.
-2. Scegliete data e fascia: pomeriggio, sera o giornata intera.
+2. Scegliete data e fascia: mattina, pomeriggio, sera o tutta la giornata.
 3. Confermate con una piccola cauzione.
 4. Ritirate le chiavi (la prima volta di persona, poi con la cassetta a codice).
 5. Festeggiate: alle pulizie pensiamo noi.
@@ -252,17 +252,15 @@ Su mobile la stessa sequenza parte da sola quando la sezione entra nello schermo
 
 **Animazione.** Mentre si scorre la linea si disegna da una stella all'altra e ogni passo si accende quando la linea lo raggiunge (scroll scrub). È il gesto della costellazione usato come guida.
 
-### 6.6 Prezzi e calcolatore (nuova)
+### 6.6 Prezzi (sospesa)
 
-**Contenuto.** Titolo "Diviso tra tutti, *pochi euro a testa*". Tre card di prezzo indicativo: Pomeriggio, Sera, Giornata intera, ciascuna con "da \[PREZZO\] €", orario della fascia e cosa include (pulizie, cauzione restituita). Sotto, il calcolatore (vedi sezione 8). Nota: "Prezzi indicativi, il preventivo esatto ve lo diamo su WhatsApp."
-
-**Animazione.** Le card entrano a cascata; il prezzo a testa nel calcolatore cambia con un contatore che scorre verso il nuovo valore (0.5s).
+Per ora la sezione prezzi non si mostra e la voce "Prezzi" esce dal menu: il prezzo dipende dalla richiesta. Al suo posto, in fondo a "Come funziona", un trafiletto "Quanto costa?": il prezzo dipende dal giorno (in settimana, sabato, domenica o festivo) e dalla fascia, con l'elenco delle quattro fasce e i loro orari e il bottone WhatsApp "Chiedete il prezzo". Testi in `prezzi.json` → `trafiletto`. Card prezzi e calcolatore (sezione 8.1) restano in attesa di decisione.
 
 ### 6.7 Perché qui
 
-**Contenuto.** Titolo "«Dove ci vediamo?» *Qui.*". Tre colonne compatte (ristorante, casa di qualcuno, ludoteca) con il limite in una riga, poi una quarta colonna evidenziata "Da noi" con i tre vantaggi. Togliere tutto quello che è già detto altrove.
+**Contenuto.** Titolo "«Dove ci vediamo?» *Qui.*" con a destra "Da Cassiopea la festa costa meno, in tutti i sensi. Ecco su cosa risparmiate." Griglia bento con quattro risparmi: Soldi (verde, con box di confronto prezzi da `prezzi.json` → `confronto`, nascosto finché mancano gli importi, e bottone preventivo), Tempo, Fatica, Pensieri (con la foto dell'angolo bimbi). Testi in `src/content/perche.json`.
 
-**Layout e animazione.** Le tre alternative in avorio con testo attenuato; "Da noi" in blu notte con stelle oro. Le prime tre entrano leggermente sfocate e restano in secondo piano; "Da noi" entra per ultima, a fuoco, con una piccola scala da 0.96 a 1.
+**Layout e animazione.** Da 900px: 3 colonne (1.15fr 1fr 1fr) su 2 righe, Soldi alto due righe, Pensieri largo due colonne. Sotto i 900px riquadri impilati. Entrata a cascata; i riquadri crema si alzano di 2px al passaggio del mouse (non con "riduci movimento").
 
 ### 6.8 Domande e regole della casa
 
@@ -314,7 +312,7 @@ I tre componenti interattivi sono il calcolatore, il form WhatsApp e, in una sec
 
 **Campi**
 
-- Fascia: tre bottoni a scelta singola (Pomeriggio, Sera, Giornata intera), con orario sotto.
+- Fascia: quattro bottoni a scelta singola (Mattina, Pomeriggio, Sera, Tutta la giornata), con orario sotto.
 - Giorno: due bottoni (Feriale, Sabato e domenica), se i prezzi cambiano nel weekend.
 - Persone: cursore da 10 a 40, a passi di 1, con il numero grande accanto. Su mobile anche i bottoni − e +.
 
@@ -330,9 +328,10 @@ I tre componenti interattivi sono il calcolatore, il form WhatsApp e, in una sec
 {
   "valuta": "EUR",
   "fasce": [
+    { "id": "mattina", "nome": "Mattina", "orario": "[ORARIO]", "feriale": null, "weekend": null },
     { "id": "pomeriggio", "nome": "Pomeriggio", "orario": "[ORARIO]", "feriale": null, "weekend": null },
     { "id": "sera", "nome": "Sera", "orario": "[ORARIO]", "feriale": null, "weekend": null },
-    { "id": "giornata", "nome": "Giornata intera", "orario": "[ORARIO]", "feriale": null, "weekend": null }
+    { "id": "giornata", "nome": "Tutta la giornata", "orario": "[ORARIO]", "feriale": null, "weekend": null }
   ],
   "cauzione": null,
   "note": "Prezzi indicativi, preventivo esatto su WhatsApp"
@@ -493,7 +492,7 @@ Il sito si può sviluppare e pubblicare con i segnaposto, ma questi dati vanno r
 - [ ] Indirizzo completo del locale
 - [ ] Numero WhatsApp (formato internazionale)
 - [ ] Link Instagram e Facebook
-- [ ] Orari delle tre fasce (pomeriggio, sera, giornata intera)
+- [ ] Orari delle quattro fasce (mattina, pomeriggio, sera, tutta la giornata)
 - [ ] Prezzi indicativi per fascia, feriale e weekend
 - [ ] Importo della cauzione
 - [ ] Capienza per corsi e riunioni

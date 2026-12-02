@@ -103,7 +103,7 @@ const campo = "w-full min-h-12 rounded-2xl border border-ivory/20 bg-ivory/[0.07
   import { refreshText } from "../../lib/motion";
 
   type Scelta = { id: string; chip: string; frase: string };
-  const fasce: Record<string, string> = { pomeriggio: "di pomeriggio", sera: "di sera", giornata: "per la giornata intera" };
+  const fasce: Record<string, string> = { mattina: "di mattina", pomeriggio: "di pomeriggio", sera: "di sera", giornata: "per tutta la giornata" };
 
   document.querySelectorAll<HTMLFormElement>("[data-wa-form]").forEach((form) => {
     const scelte: Scelta[] = JSON.parse(form.dataset.scelte ?? "[]");

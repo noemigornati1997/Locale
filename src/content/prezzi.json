@@ -3,6 +3,13 @@
   "prezzoDa": null,
   "fasce": [
     {
+      "id": "mattina",
+      "nome": "Mattina",
+      "orario": "[ORARIO]",
+      "feriale": null,
+      "weekend": null
+    },
+    {
       "id": "pomeriggio",
       "nome": "Pomeriggio",
       "orario": "[ORARIO]",
@@ -18,14 +25,25 @@
     },
     {
       "id": "giornata",
-      "nome": "Giornata intera",
+      "nome": "Tutta la giornata",
       "orario": "[ORARIO]",
       "feriale": null,
       "weekend": null
     }
   ],
   "cauzione": null,
+  "confronto": {
+    "invitati": 20,
+    "ristorante": null,
+    "sala": null
+  },
   "note": "Prezzi indicativi, il preventivo esatto ve lo diamo su WhatsApp.",
+  "trafiletto": {
+    "titolo": "Quanto costa?",
+    "testo": "Dipende dal giorno e dalle ore. In settimana, il sabato, la domenica o un festivo: il prezzo cambia. Diteci data e fascia, vi rispondiamo con il prezzo esatto.",
+    "cta": "Chiedete il prezzo",
+    "whatsapp": "Vorrei sapere il prezzo della sala. Mi dite quanto costa per la mia data e fascia?"
+  },
   "corsi": {
     "oraria": null,
     "pacchetto": null,

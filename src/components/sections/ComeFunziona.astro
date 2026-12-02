@@ -6,10 +6,18 @@
  * Senza JavaScript o con "riduci movimento": linea intera e tutti i passi accesi.
  */
 import SectionTitle from "../ui/SectionTitle.astro";
+import Button from "../ui/Button.astro";
+import { PREZZI, isPlaceholder } from "../../lib/site";
+import { waUrl } from "../../lib/whatsapp";
+
+// "Mattina, pomeriggio, sera o tutta la giornata."
+const nomi = PREZZI.fasce.map((f, i) => (i === 0 ? f.nome : f.nome.toLowerCase()));
+const elencoFasce = `${nomi.slice(0, -1).join(", ")} o ${nomi.at(-1)}.`;
+const { trafiletto } = PREZZI;
 
 const passi = [
   { titolo: "Scriveteci", testo: "Su WhatsApp, con l’occasione e quanti siete." },
-  { titolo: "Scegliete data e fascia", testo: "Pomeriggio, sera o giornata intera." },
+  { titolo: "Scegliete data e fascia", testo: elencoFasce },
   { titolo: "Confermate", testo: "Con una piccola cauzione, che vi restituiamo." },
   { titolo: "Ritirate le chiavi", testo: "La prima volta di persona, poi con la cassetta a codice." },
   { titolo: "Festeggiate", testo: "Alle pulizie pensiamo noi." },
@@ -46,6 +54,24 @@ const STAR = "M0-6.2Q1.24-1.24 6.2 0Q1.24 1.24 0 6.2Q-1.24 1.24-6.2 0Q-1.24-1.24
         ))}
       </ol>
     </div>
+
+    <!-- Trafiletto su fasce e prezzo (al posto della sezione prezzi): il prezzo dipende da giorno e fascia -->
+    <aside id="fasce" class="mt-16 scroll-mt-28 grid gap-8 rounded-[var(--radius-card)] border border-line bg-ivory p-7 md:p-10 lg:mt-24 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14" aria-labelledby="fasce-titolo" data-reveal>
+      <div>
+        <p class="eyebrow mb-3">Fasce e prezzi</p>
+        <h3 id="fasce-titolo" class="mb-3 !text-[1.6rem]">{trafiletto.titolo}</h3>
+        <p class="max-w-[46ch] text-text/85">{trafiletto.testo}</p>
+        <Button href={waUrl(trafiletto.whatsapp)} variant="secondary" icon="whatsapp" class="mt-6 w-full sm:w-auto">{trafiletto.cta}</Button>
+      </div>
+      <ul class="divide-y divide-line border-y border-line">
+        {PREZZI.fasce.map((f) => (
+          <li class="flex items-baseline justify-between gap-4 py-3.5">
+            <span class="font-display text-[1.25rem] text-night">{f.nome}</span>
+            <span class:list={["text-small text-sage-ink", isPlaceholder(f.orario) && "placeholder"]}>{f.orario}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
   </div>
 </section>
 

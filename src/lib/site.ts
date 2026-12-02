@@ -42,7 +42,11 @@ const Prezzi = z.object({
     z.object({ id: z.string(), nome: z.string(), orario: z.string(), feriale: Prezzo, weekend: Prezzo }),
   ),
   cauzione: Prezzo,
+  /** Box "Festa con N invitati" in Perché qui: costo indicativo al ristorante e della sala. Se uno manca il box non si mostra */
+  confronto: z.object({ invitati: z.number().int().positive(), ristorante: Prezzo, sala: Prezzo }),
   note: z.string(),
+  /** Trafiletto in "Come funziona" al posto della sezione prezzi: il prezzo dipende da giorno e fascia */
+  trafiletto: z.object({ titolo: z.string(), testo: z.string(), cta: z.string(), whatsapp: z.string() }),
   corsi: z.object({ oraria: Prezzo, pacchetto: Prezzo, pacchettoDescrizione: z.string() }),
 });
 

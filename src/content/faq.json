@@ -4,5 +4,5 @@
   { "id": "persone", "domanda": "Quante persone ci stanno?", "risposta": "Fino a {capienza} persone, tra adulti e bambini. Se siete di più, scriveteci e valutiamo insieme." },
   { "id": "decorare", "domanda": "Possiamo decorare?", "risposta": "Certo: festoni, palloncini e tovaglie colorate sono benvenuti. Niente chiodi, puntine o nastro adesivo sui muri." },
   { "id": "pulizie", "domanda": "Chi pulisce alla fine?", "risposta": "Ci pensiamo noi. A voi chiediamo solo di raccogliere i rifiuti nei sacchi." },
-  { "id": "costo", "domanda": "Quanto costa?", "risposta": "Dipende dal giorno e dalla fascia oraria. Diviso tra tutti, sono pochi euro a testa: trovate i prezzi indicativi qui sopra." }
+  { "id": "costo", "domanda": "Quanto costa?", "risposta": "Dipende dal giorno (in settimana, sabato, domenica o festivo) e dalla fascia: mattina, pomeriggio, sera o tutta la giornata. Diviso tra tutti, sono pochi euro a testa. Scriveteci su WhatsApp e vi diamo il prezzo esatto." }
 ]

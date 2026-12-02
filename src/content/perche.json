@@ -1,0 +1,34 @@
+{
+  "eyebrow": "Perché qui",
+  "titolo": "«Dove ci vediamo?»",
+  "titoloCorsivo": "Qui.",
+  "intro": "Da Cassiopea la festa costa meno, in tutti i sensi. Ecco su cosa risparmiate.",
+  "soldi": {
+    "parola": "Soldi",
+    "titolo": "Pagate la sala, non a persona.",
+    "testo": "Cibo e bevande li portate voi: dal supermercato, dalla pizzeria sotto casa o fatti in casa.",
+    "confrontoTitolo": "Festa con {invitati} invitati",
+    "ristorante": "Al ristorante, circa",
+    "sala": "Da Cassiopea, tutta la sala",
+    "cta": "Chiedi un preventivo",
+    "whatsapp": "Vorrei un preventivo per una festa."
+  },
+  "tempo": {
+    "parola": "Tempo",
+    "titolo": "Niente turni, niente coperti.",
+    "testo": "La sala è vostra per le ore che prenotate. Nessuno vi chiede di liberare il tavolo."
+  },
+  "fatica": {
+    "parola": "Fatica",
+    "titolo": "A pulire pensiamo noi.",
+    "testo": "Niente casa sottosopra prima, niente piatti e pavimenti dopo. A fine festa vi alzate e andate."
+  },
+  "pensieri": {
+    "parola": "Pensieri",
+    "titolo": "Bimbi a giocare, grandi a tavola.",
+    "testo": "L'angolo bimbi è nella stessa sala, sempre a vista. Voi vi godete la festa.",
+    "foto": "bimbi-angolo-01.jpg",
+    "alt": "L'angolo bimbi della sala, con giochi e costruzioni",
+    "posizione": "50% 50%"
+  }
+}

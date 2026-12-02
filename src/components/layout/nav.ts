@@ -4,7 +4,6 @@ export const nav = (home: boolean) => {
   return [
     { href: a("#occasioni"), testo: "Occasioni" },
     { href: a("#spazio"), testo: "Lo spazio" },
-    { href: a("#prezzi"), testo: "Prezzi" },
     { href: a("#domande"), testo: "Domande" },
     { href: "/corsi-e-riunioni/", testo: "Corsi e riunioni" },
   ];

@@ -1,38 +1,150 @@
 ---
-/** 7. Perché qui: tre alternative in secondo piano, "Da noi" in evidenza. */
+/**
+ * 7. Perché qui: griglia "bento" con quattro risparmi (soldi, tempo, fatica, pensieri).
+ * - Da 900px: 3 colonne (1.15fr 1fr 1fr) su 2 righe. Soldi occupa la prima colonna per due righe,
+ *   Tempo e Fatica la prima riga, Pensieri la seconda riga su due colonne (testo a sinistra, foto a filo a destra).
+ * - Sotto i 900px: riquadri impilati nell'ordine del DOM; icona e parola sulla stessa riga, foto di Pensieri in alto.
+ * Testi: src/content/perche.json. Confronto prezzi: prezzi.json → confronto (se manca un importo il box non c'è).
+ */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import Icon from "../ui/Icon.astro";
-import Star from "../brand/Star.astro";
-import SectionTitle from "../ui/SectionTitle.astro";
+import Button from "../ui/Button.astro";
+import ConstellationLine from "../brand/ConstellationLine.astro";
 import type { IconName } from "../ui/icons";
-import { SETTINGS } from "../../lib/site";
+import { PREZZI, euro } from "../../lib/site";
+import { waUrl } from "../../lib/whatsapp";
+import perche from "../../content/perche.json";
 
-const alternative: { icona: IconName; titolo: string; limite: string }[] = [
-  { icona: "table", titolo: "Al ristorante", limite: "Menu e orari decisi da altri, bimbi che non stanno seduti." },
-  { icona: "family", titolo: "A casa di qualcuno", limite: "Lo spazio non basta e qualcuno resta a sistemare." },
-  { icona: "kids", titolo: "In ludoteca", limite: "Perfetta per i bimbi, meno per i grandi." },
+const { soldi, pensieri } = perche;
+const chiari: { id: string; icona: IconName; parola: string; titolo: string; testo: string }[] = [
+  { id: "tempo", icona: "clock", ...perche.tempo },
+  { id: "fatica", icona: "sparkle", ...perche.fatica },
 ];
-const vantaggi = ["Spazio per bimbi e per adulti", "Cibo, orari e invitati li decidete voi", "A pulire pensiamo noi"];
+
+const { invitati, ristorante, sala } = PREZZI.confronto;
+const confronto = ristorante !== null && sala !== null ? { ristorante, sala } : null;
+
+const foto = import.meta.glob<{ default: ImageMetadata }>("../../assets/foto/*.{jpg,jpeg,png,webp}", { eager: true });
+const fotoPensieri = foto[`../../assets/foto/${pensieri.foto}`]?.default;
+if (!fotoPensieri) throw new Error(`perche.json: foto "${pensieri.foto}" non trovata in src/assets/foto`);
+
+// Riquadri crema: stesso fondo, bordo e raggio; si alzano al passaggio del mouse (vedi <style>)
+const chiaro = "riquadro-chiaro relative rounded-[var(--radius-photo)] border border-line bg-ivory-soft";
+// Cerchio verde chiaro con l'icona
+const cerchio = "grid size-12 shrink-0 place-items-center rounded-full bg-sage-light/60 text-night min-[900px]:size-14";
+// Parola grande in corsivo: 44px su mobile, 56px da 900px
+const parola = "!text-[2.75rem] !leading-[1] min-[900px]:!text-[3.5rem]";
 ---
 
 <section id="perche" class="scroll-mt-24 bg-[color-mix(in_oklab,var(--ivory),var(--line)_45%)] py-24 lg:py-36" aria-labelledby="perche-titolo">
   <div class="wrap">
-    <SectionTitle eyebrow="Perché qui" title="«Dove ci vediamo?»" em="Qui." id="perche-titolo" />
-    <div class="mt-14 grid gap-4 md:grid-cols-2 lg:mt-20 lg:grid-cols-4 lg:items-stretch" data-reveal="stagger">
-      {alternative.map((a) => (
-        <div class="rounded-[var(--radius-card)] border border-line/80 bg-ivory/60 p-6 md:p-7">
-          <Icon name={a.icona} size={28} class="mb-5 text-sage" />
-          <h3 class="mb-2 !text-[1.25rem] text-night/90">{a.titolo}</h3>
-          <p class="text-small text-text/75">{a.limite}</p>
-        </div>
-      ))}
-      <div data-reveal-scale class="on-dark relative rounded-[var(--radius-card)] bg-night p-7 md:col-span-2 lg:col-span-1 lg:-my-4 lg:p-8">
-        <Star size={16} class="absolute top-6 right-6 text-gold" />
-        <p class="eyebrow mb-4">Da noi</p>
-        <h3 class="mb-5 !text-[1.5rem]">{SETTINGS.frase}.</h3>
-        <ul class="space-y-3 text-small">
-          {vantaggi.map((v) => <li class="flex gap-3"><Star size={11} class="mt-1.5 text-gold" />{v}</li>)}
-        </ul>
+    <!-- Intestazione: titolo a sinistra, frase a destra allineata in basso -->
+    <div class="flex flex-col gap-6 min-[900px]:flex-row min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-12">
+      <div class="space-y-4">
+        <p class="eyebrow" data-reveal>{perche.eyebrow}</p>
+        <h2 id="perche-titolo" data-split="words">{perche.titolo} <em>{perche.titoloCorsivo}</em></h2>
       </div>
+      <p class="max-w-[34ch] text-[1.08em] text-text/80 min-[900px]:pb-2 min-[900px]:text-right" data-reveal>{perche.intro}</p>
+    </div>
+
+    <div
+      class="mt-12 grid grid-cols-1 gap-4 min-[900px]:mt-16 min-[900px]:grid-cols-[1.15fr_1fr_1fr] min-[900px]:gap-5"
+      data-reveal="stagger"
+    >
+      <!-- 1. Soldi: verde, due righe -->
+      <article class="on-dark relative flex flex-col overflow-hidden rounded-[var(--radius-photo)] bg-night p-7 min-[900px]:row-span-2 min-[900px]:p-10">
+        <ConstellationLine variant="w" class="pointer-events-none absolute top-7 right-6 w-28 opacity-80 min-[900px]:top-9 min-[900px]:right-8 min-[900px]:w-36" />
+        <span class="grid size-14 place-items-center rounded-full bg-gold/20 text-gold-soft" aria-hidden="true">
+          <Icon name="euro" size={28} />
+        </span>
+        <h3 class="mt-8 !text-[3.5rem] !leading-[1] min-[900px]:mt-10 min-[900px]:!text-[4.5rem]"><em>{soldi.parola}</em></h3>
+        <p class="mt-5 text-[1.375rem] leading-[1.25] font-medium min-[900px]:text-[1.5rem]">{soldi.titolo}</p>
+        <p class="mt-4 max-w-[36ch] text-ivory/85">{soldi.testo}</p>
+
+        <div class="mt-auto pt-10">
+          {confronto && (
+            <div class="mb-6 rounded-[20px] border border-ivory/15 bg-ivory/[0.08] p-5">
+              <p class="label-caps text-gold-soft">{soldi.confrontoTitolo.replace("{invitati}", String(invitati))}</p>
+              <p class="mt-4 flex items-baseline justify-between gap-4 text-small">
+                <span>{soldi.ristorante}</span>
+                <s class="tabular-nums decoration-gold">{euro(confronto.ristorante)}</s>
+              </p>
+              <p class="mt-2 flex items-baseline justify-between gap-4 border-t border-ivory/15 pt-3">
+                <span class="text-small">{soldi.sala}</span>
+                <strong class="font-display text-[1.75rem] leading-none tabular-nums">{euro(confronto.sala)}</strong>
+              </p>
+            </div>
+          )}
+          <Button href={waUrl(soldi.whatsapp)} variant="light" icon="whatsapp" class="w-full min-[900px]:w-auto">{soldi.cta}</Button>
+        </div>
+      </article>
+
+      <!-- 2-3. Tempo e Fatica: crema, prima riga -->
+      {chiari.map((r) => (
+        <article class:list={[chiaro, "p-7 min-[900px]:p-9"]}>
+          <div class="flex items-center gap-4 min-[900px]:flex-col min-[900px]:items-start min-[900px]:gap-8">
+            <span class={cerchio} aria-hidden="true"><Icon name={r.icona} size={24} /></span>
+            <h3 class={parola}><em>{r.parola}</em></h3>
+          </div>
+          <p class="mt-5 text-[1.1875rem] leading-[1.3] font-medium text-night">{r.titolo}</p>
+          <p class="mt-3 text-text/80">{r.testo}</p>
+        </article>
+      ))}
+
+      <!-- 4. Pensieri: seconda riga su due colonne, foto a filo a destra (in alto su mobile) -->
+      <article class:list={[chiaro, "flex flex-col min-[900px]:col-span-2 min-[900px]:grid min-[900px]:grid-cols-2"]}>
+        <div class="relative h-[220px] overflow-hidden rounded-t-[calc(var(--radius-photo)-1px)] bg-line min-[900px]:order-2 min-[900px]:h-full min-[900px]:min-h-[300px] min-[900px]:rounded-tl-none min-[900px]:rounded-r-[calc(var(--radius-photo)-1px)]">
+          <Picture
+            src={fotoPensieri}
+            alt={pensieri.alt}
+            widths={[480, 720, 960]}
+            sizes="(min-width: 1280px) 380px, (min-width: 900px) 30vw, 100vw"
+            formats={["avif", "webp"]}
+            loading="lazy"
+            decoding="async"
+            class="absolute inset-0 block h-full w-full object-cover"
+            style={`object-position:${pensieri.posizione}`}
+          />
+        </div>
+        <div class="p-7 min-[900px]:order-1 min-[900px]:p-9">
+          <div class="flex items-center gap-4 min-[900px]:flex-col min-[900px]:items-start min-[900px]:gap-8">
+            <span class={cerchio} aria-hidden="true"><Icon name="heart" size={24} /></span>
+            <h3 class={parola}><em>{pensieri.parola}</em></h3>
+          </div>
+          <p class="mt-5 text-[1.1875rem] leading-[1.3] font-medium text-night">{pensieri.titolo}</p>
+          <p class="mt-3 text-text/80">{pensieri.testo}</p>
+        </div>
+      </article>
     </div>
   </div>
 </section>
+
+<style>
+  /* Riquadri crema: da 900px, con mouse e senza "riduci movimento", si alzano di 2px.
+     L'ombra è su uno pseudo-elemento: cambia solo la sua opacità. */
+  .riquadro-chiaro::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 14px 32px -18px color-mix(in oklab, var(--night-deep) 55%, transparent);
+  }
+
+  @media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .riquadro-chiaro {
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .riquadro-chiaro::after {
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+    .riquadro-chiaro:hover {
+      transform: translateY(-2px);
+    }
+    .riquadro-chiaro:hover::after {
+      opacity: 1;
+    }
+  }
+</style>
